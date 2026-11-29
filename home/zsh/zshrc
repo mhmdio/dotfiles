@@ -11,3 +11,6 @@ source "$HOME/.config/shell/all.zsh"
 [[ $- == *i* ]] && source "$HOME/.config/shell/zoptions.zsh"
 
 (( ${+commands[direnv]} )) && eval "$(direnv hook zsh)"
+alias t=task
+alias sch=task
+eval "$(task --completion zsh)"
