@@ -13,4 +13,3 @@ source "$HOME/.config/shell/all.zsh"
 (( ${+commands[direnv]} )) && eval "$(direnv hook zsh)"
 alias t=task
 alias sch=task
-eval "$(task --completion zsh)"
