@@ -87,3 +87,37 @@ if (( ${+commands[,]} )); then
 fi
 
 # AI coding tools — `cc`/`oc`/`cx` and `ai-update` — live in ~/.config/shell/ai.zsh
+
+# Open (or reuse) the work session in Rex: code, shell, git and ai tabs.
+work() {
+  emulate -L zsh
+  # Machine-specific WORK_SESSION and WORK_DIR live outside this repo.
+  local WORK_SESSION=$WORK_SESSION WORK_DIR=$WORK_DIR
+  local defaults=$HOME/Developer/devenv/work.zsh
+  [[ -r $defaults ]] && source $defaults
+  local name=${WORK_SESSION:-work}
+  local dir=${1:-${WORK_DIR:-$PWD}}
+  (( ${+commands[rex]} )) || { print -u2 "work: run this inside a Rex terminal"; return 1; }
+  [[ -d $dir ]] || { print -u2 "work: no such directory: $dir"; return 1; }
+
+  local session
+  session=$(rex session ls --json | jq -r --arg n "$name" 'first(.sessions[] | select(.label == $n) | .session_id) // empty') || return 1
+
+  if [[ -z $session ]]; then
+    local out block tab cmd
+    out=$(rex new "$name" -c "$dir" --window code --json) || return 1
+    session=$(jq -r '.session_id' <<<"$out")
+    block=$(jq -r '.initial_windows[0].block_ids[0]' <<<"$out")
+    rex send -s "$session" -b "$block" 'nvim .' && rex send-key -s "$session" -b "$block" enter
+
+    # Commands are typed into a shell so direnv loads and quitting keeps the tab.
+    for tab cmd in shell '' git lazygit ai claude; do
+      out=$(rex window new -s "$session" -c "$dir" --focus=false --json "$tab") || return 1
+      block=$(jq -r '.block_ids[0]' <<<"$out")
+      [[ -n $cmd ]] && rex send -s "$session" -b "$block" "$cmd" && rex send-key -s "$session" -b "$block" enter
+    done
+  fi
+
+  rex do session.select session_id="$session" >/dev/null 2>&1 ||
+    print "work: session '$name' is ready; switch to it in Rex"
+}
