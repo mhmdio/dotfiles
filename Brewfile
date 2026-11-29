@@ -141,7 +141,7 @@ cask "iina"
 cask "karabiner-elements"
 cask "keepingyouawake"
 cask "obsidian"
-cask "omniwm"
+cask "rectangle" # window snapping
 cask "shottr"
 cask "slack"
 cask "tailscale-app"
