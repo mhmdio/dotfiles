@@ -75,7 +75,7 @@ dw com.apple.screencapture disable-shadow -bool true
 # ── Gatekeeper's "are you sure you want to open" nag ────────────────────────
 dw com.apple.LaunchServices LSQuarantine -bool false
 
-# ── Free ⌘Space for Raycast: disable Spotlight's hotkeys (64 = search,
+# ── Free ⌘Space for Tinycast: disable Spotlight's hotkeys (64 = search,
 #    65 = Finder search window). -dict-add leaves every other shortcut alone.
 dw com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 64 '<dict><key>enabled</key><false/><key>value</key><dict><key>parameters</key><array><integer>32</integer><integer>49</integer><integer>1048576</integer></array><key>type</key><string>standard</string></dict></dict>'
 dw com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 65 '<dict><key>enabled</key><false/><key>value</key><dict><key>parameters</key><array><integer>32</integer><integer>49</integer><integer>1572864</integer></array><key>type</key><string>standard</string></dict></dict>'

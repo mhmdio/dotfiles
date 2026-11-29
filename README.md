@@ -688,14 +688,13 @@ Two modifier **foundations**, set in Karabiner (`home/config/karabiner/karabiner
 
 | Foundation | Keys | Role |
 |---|---|---|
-| **Hyper** | Right Option → `⌃⌥⇧⌘` | Global namespace — app launch + window/space actions (bound in Raycast's GUI). No app uses all four mods, so nothing collides. |
+| **Hyper** | Right Option → `⌃⌥⇧⌘` | Global namespace — app launch and clipboard history (bound in Tinycast's settings). No app uses all four mods, so nothing collides. |
 | **Caps → Ctrl** | `Caps` = `Ctrl`, held or tapped | The comfortable Ctrl for the terminal/editor (nvim, zsh vi-mode). A plain remap — a double-tap-for-Esc rule fires on the ordinary Ctrl-Ctrl of a game and pauses it. |
 
 ### Ghostty
 
-Deliberately thin — and now the whole story: there is no multiplexer, so Ghostty
-owns tabs, splits and window state itself. The config sets a font and a theme and
-otherwise leaves every default alone:
+Deliberately thin. Rex is the multiplexer for work (`work` opens the session);
+the Ghostty config sets a font and a theme and leaves every default key alone:
 
 | Keys | Action |
 |---|---|
@@ -704,8 +703,7 @@ otherwise leaves every default alone:
 | `⌘D` / `⇧⌘D` · `⌘[` / `⌘]` | split right / down · move between splits |
 | `⌘W` | close the split (or the tab, if it's the last one) |
 
-The trade for dropping the multiplexer: **nothing survives closing the window.**
-Long jobs want `nohup`, a launchd agent, or a terminal left open. Appearance follows macOS through one line
+Appearance follows macOS through one line
 (`theme = light:Catppuccin Latte,dark:Catppuccin Mocha`) with no wrapper and no
 restart, and `macos-titlebar-style = hidden` keeps the chrome out of the way.
 

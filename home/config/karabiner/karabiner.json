@@ -26,7 +26,7 @@
             ]
           },
           {
-            "description": "Right Option → Hyper (⌃⌥⇧⌘ / Ctrl+Option+Shift+Cmd). All 4 modifiers held together — no normal app uses this combo, so Hyper+<key> is a free namespace for global shortcuts (bind app launchers / window actions to it in Raycast).",
+            "description": "Right Option → Hyper (⌃⌥⇧⌘ / Ctrl+Option+Shift+Cmd). All 4 modifiers held together — no normal app uses this combo, so Hyper+<key> is a free namespace for global shortcuts (bind app launchers to it in Tinycast).",
             "manipulators": [
               {
                 "from": {
