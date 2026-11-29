@@ -5,8 +5,6 @@
 #
 # The claude CLI is deliberately absent: it stays on its own installer so it
 # self-updates, instead of being frozen until the next `make update` + apply.
-# Same for opencode, which uses its own installer into ~/.opencode/bin so
-# `opencode upgrade` works — that dir is prepended to PATH in config/shell.
 { pkgs, ... }:
 {
   home.packages = with pkgs; [
@@ -85,8 +83,8 @@
     age
     sops
 
-    # AI / agent — see the header note: claude, codex and opencode all ship via
-    # their own self-updating installers, so none of them is a nixpkgs package.
+    # AI / agent — see the header note: claude and codex ship their own
+    # self-updating installers, so neither is a nixpkgs package.
 
     # fetch / pretty
     fastfetch

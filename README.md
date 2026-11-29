@@ -216,7 +216,7 @@ dotfiles/
     ├── packages/         # nixpkgs tools — core.nix (everywhere) + workstation.nix (desktop)
     ├── dotfiles/         # → read-only ~/.config symlinks on Linux, split the same core/workstation way
     └── config/           # the actual dotfiles, both platforms (shell/ nvim/ zed/ ghostty/ …)
-        └── shell/path.zsh  # PATH order for both: opencode > GNU gnubin > Homebrew > system
+        └── shell/path.zsh  # PATH order for both: GNU gnubin > Homebrew > system
 ```
 
 </details>
@@ -263,7 +263,7 @@ curl -fsSL https://raw.githubusercontent.com/mhmdio/dotfiles/main/bootstrap.sh |
 
 **Why two package managers?** On the Mac, Homebrew is what the ecosystem ships for:
 upstream-current formulae, every GUI cask, the fonts — no build step, and a tool
-with its own updater (codex, opencode, claude) can actually update itself. Linux
+with its own updater (codex, claude) can actually update itself. Linux
 boxes, servers above all, get more from Nix: a locked closure the homelab's Ansible
 role can rebuild unattended. The tool lists mirror each other on purpose (same
 sections in `Brewfile` and `home/packages/`), so the shell feels the same on both.
@@ -558,9 +558,9 @@ Linux profile, servers included — **except the *(desktop)* ones**, which live 
 
 **AI / agent**
 
-Not in nixpkgs on purpose — claude, opencode and codex each ship their own
+Not in nixpkgs on purpose — claude and codex each ship their own
 self-updating installer, so pinning them to a flake would freeze them until the
-next `make update`. (On the Mac, codex is a `Brewfile` cask instead.) `ai-update` drives each one's updater and `cc` / `oc` / `cx`
+next `make update`. (On the Mac, codex is a `Brewfile` cask instead.) `ai-update` drives each one's updater and `cc` / `cx`
 run them with permissions bypassed (`home/config/shell/ai.zsh`). Worktrees are
 plain `git worktree add`.
 

@@ -43,9 +43,6 @@ in
     "gh-dash/config-mocha.yml".source = ghDashMocha;
     "gh-dash/config-latte.yml".source = ghDashConfig "latte";
 
-    # opencode: only the AGENTS.md guidelines (auth.json / opencode.json stay writable)
-    "opencode/AGENTS.md".source = ../config/opencode/AGENTS.md;
-
     # lazygit: not symlinked — it rewrites config.yml on schema migrations;
     # installed as a writable copy below (see lazygitConfig activation).
 
