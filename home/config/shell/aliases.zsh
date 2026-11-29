@@ -54,9 +54,7 @@ n() { if [[ $# -eq 0 ]]; then nvim .; else nvim "$@"; fi; }
 # here with permissions bypassed; `ai-update` upgrades both.
 alias reload='exec zsh'      # re-exec the shell cleanly
 
-# No multiplexer: Ghostty's own tabs and splits are the whole story (⌘T, ⌘D,
-# ⇧⌘D). Nothing survives closing the window, so long jobs want nohup or a
-# launchd agent rather than a detached pane.
+# Rex is the multiplexer: `work` (functions.zsh) opens the work session.
 
 # superfile (https://superfile.dev) — file navigation.
 # cd_on_quit makes spf write `cd '<dir>'` to its lastdir file on exit (verified
