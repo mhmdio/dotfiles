@@ -50,8 +50,8 @@ alias lzd='lazydocker'
 alias v='nvim'
 (( ${+commands[zeditor]} )) && alias zed='zeditor'  # nixpkgs (Linux) names Zed's CLI `zeditor`; the macOS cask ships `zed`
 n() { if [[ $# -eq 0 ]]; then nvim .; else nvim "$@"; fi; }
-# AI CLIs live in ~/.config/shell/ai.zsh: `cc`/`oc`/`cx` run claude/opencode/codex
-# here with permissions bypassed; `ai-update` upgrades all three.
+# AI CLIs live in ~/.config/shell/ai.zsh: `cc`/`cx` run claude/codex
+# here with permissions bypassed; `ai-update` upgrades both.
 alias reload='exec zsh'      # re-exec the shell cleanly
 
 # No multiplexer: Ghostty's own tabs and splits are the whole story (⌘T, ⌘D,

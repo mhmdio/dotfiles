@@ -69,7 +69,6 @@ shell & docs|,|,|run any nix pkg|, cowsay hi
 shell & docs|gum|gum|shell-script UI|gum choose a b c
 shell & docs|pwgen|pwgen|password gen|pwgen -s 20 1
 shell & docs|cc|claude|AI pair CLI|cc
-shell & docs|oc|opencode|AI pair CLI|oc
 shell & docs|cx|codex|AI pair CLI|cx
 tui apps|hn|hackernews_tui|Hacker News|hn
 tui apps|bagels|bagels|expense tracker|bagels

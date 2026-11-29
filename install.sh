@@ -94,7 +94,6 @@ link "$CFG/starship.toml" "$XDG/starship.toml"
 link "$CFG/fzf/fzfrc" "$XDG/fzf/fzfrc"
 link "$CFG/bat/config" "$XDG/bat/config"
 link "$CFG/btop/btop.conf" "$XDG/btop/btop.conf"
-link "$CFG/opencode/AGENTS.md" "$XDG/opencode/AGENTS.md"
 link "$CFG/ghostty/config" "$XDG/ghostty/config"
 # superfile rewrites its bundled themes into theme/ on upgrade, so link the two
 # files rather than the directories.

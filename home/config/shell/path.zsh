@@ -5,8 +5,7 @@
 # more for interactive shells. On Linux home-manager owns .zshenv, so only the
 # inits.zsh call applies there.
 #
-# Precedence: ~/.opencode/bin (own installer, so `opencode upgrade` works) >
-# GNU coreutils > Homebrew > system. On Linux the Nix installer's own shell hook
+# Precedence: GNU coreutils > Homebrew > system. On Linux the Nix installer's own shell hook
 # puts the home-manager profile (~/.nix-profile/bin) in front of the system.
 
 # Static equivalent of `eval "$(brew shellenv)"`, which forks path_helper.
@@ -23,7 +22,6 @@ fi
 
 # (N/) drops ~/go/bin on a machine without Go.
 path=(
-  "$HOME/.opencode/bin"
   $path
   "$HOME/.local/bin"
   "$HOME/go/bin"(N/)
