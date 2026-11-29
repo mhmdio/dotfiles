@@ -63,6 +63,8 @@ brew "xh"
 brew "doggo"
 brew "trippy" # `trip`
 brew "bandwhich"
+brew "mtr"
+brew "iproute2mac" # `ip`
 brew "rclone"
 
 # ── power CLIs ──────────────────────────────────────────────────────────────
@@ -99,11 +101,14 @@ brew "node"
 brew "bun"
 brew "pnpm"
 brew "uv" # Python; `uvx` for one-off tools
+brew "ruby"
+brew "openjdk"
 
 # ── media ───────────────────────────────────────────────────────────────────
 brew "ffmpeg"
 brew "imagemagick"
 brew "yt-dlp"
+brew "scrcpy" # Android screen mirroring
 
 # ── cloud ───────────────────────────────────────────────────────────────────
 brew "awscli"
@@ -123,9 +128,10 @@ cask "font-hack-nerd-font"
 
 # ── apps ────────────────────────────────────────────────────────────────────
 cask "1password"
-cask "agentsview"
+cask "android-platform-tools" # `adb`
 cask "claude"
 cask "codex"
+cask "drawio"
 cask "dropbox"
 cask "ghostty"
 cask "google-chrome"
@@ -136,7 +142,6 @@ cask "karabiner-elements"
 cask "keepingyouawake"
 cask "obsidian"
 cask "omniwm"
-cask "raycast"
 cask "shottr"
 cask "slack"
 cask "tailscale-app"
