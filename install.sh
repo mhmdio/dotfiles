@@ -82,14 +82,20 @@ fi
 
 # ── shell ───────────────────────────────────────────────────────────────────
 step "zsh"
-link "$REPO/home/zsh/zshenv" "$HOME/.zshenv"
-link "$REPO/home/zsh/zprofile" "$HOME/.zprofile"
-link "$REPO/home/zsh/zshrc" "$HOME/.zshrc"
 link "$CFG/shell" "$XDG/shell"
+link "$REPO/home/zsh/zshenv" "$HOME/.zshenv"
+for f in zshenv zprofile zshrc; do
+  link "$REPO/home/zsh/$f" "$XDG/zsh/.$f"
+done
+# Older installs linked these into $HOME, where ZDOTDIR now hides them.
+for f in .zprofile .zshrc; do
+  [ -L "$HOME/$f" ] && rm "$HOME/$f"
+done
 
 # ── configs ─────────────────────────────────────────────────────────────────
 step "configs"
 link "$CFG/git" "$XDG/git"
+link "$CFG/terraform/terraformrc" "$XDG/terraform/terraformrc"
 link "$CFG/starship.toml" "$XDG/starship.toml"
 link "$CFG/fzf/fzfrc" "$XDG/fzf/fzfrc"
 link "$CFG/bat/config" "$XDG/bat/config"
@@ -123,9 +129,10 @@ rm -f "$XDG/gh-dash/config.yml"
 cp "$XDG/gh-dash/config-mocha.yml" "$XDG/gh-dash/config.yml"
 ok "$(tilde "$XDG/gh-dash")/config{,-mocha,-latte}.yml"
 
-# Karabiner only re-reads its config when its agent restarts.
-link "$CFG/karabiner/karabiner.json" "$XDG/karabiner/karabiner.json"
-/bin/launchctl kickstart -k "gui/$UID/org.pqrs.service.agent.karabiner_console_user_server" >/dev/null 2>&1 || true
+# Link the directory: Karabiner replaces a symlinked karabiner.json with a real
+# file. It only notices a new link after its agent restarts.
+link "$CFG/karabiner" "$XDG/karabiner"
+/bin/launchctl kickstart -k "gui/$UID/org.pqrs.service.agent.Karabiner-Console-User-Server-v3" >/dev/null 2>&1 || true
 
 # ── gh ──────────────────────────────────────────────────────────────────────
 step "gh"

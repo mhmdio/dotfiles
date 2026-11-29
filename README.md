@@ -206,7 +206,7 @@ dotfiles/
 ├── tests/                # workflow regression suite (make test)
 ├── .sops.yaml            # sops recipients (Linux sops-nix)
 └── home/
-    ├── zsh/              # macOS ~/.zshenv · .zprofile · .zshrc (linked by install.sh)
+    ├── zsh/              # macOS zsh: ~/.zshenv points ZDOTDIR at ~/.config/zsh
     ├── bin/              # macOS helpers — wallpaper-shuffle (the launchd agent's script)
     ├── shared.nix        # Linux: portable user core (zsh, direnv) — the floor every profile stands on
     ├── workstation.nix   # shared + the desktop layer — imported by linux.nix

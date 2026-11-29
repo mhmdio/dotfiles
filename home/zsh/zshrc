@@ -1,4 +1,4 @@
-# ~/.zshrc on macOS (symlinked by install.sh). Linux gets the home-manager
+# $ZDOTDIR/.zshrc on macOS (symlinked by install.sh). Linux gets the home-manager
 # equivalent (home/shared.nix → programs.zsh); both source the same shell tree.
 
 HISTFILE="$HOME/.local/state/zsh/history"

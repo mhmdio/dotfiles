@@ -1,73 +1,54 @@
 {
-  "profiles": [
-    {
-      "simple_modifications": [],
-      "complex_modifications": {
-        "rules": [
-          {
-            "description": "Caps Lock → Left Control. Plain remap, tap included: a double tap used to send Escape, which fires on the ordinary Ctrl-Ctrl of a game (crouch, spam-blocked ability) and pauses it. The physical Esc key is right there.",
-            "manipulators": [
-              {
-                "from": {
-                  "key_code": "caps_lock",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "key_code": "left_control"
-                  }
-                ],
-                "type": "basic"
-              }
-            ]
-          },
-          {
-            "description": "Right Option → Hyper (⌃⌥⇧⌘ / Ctrl+Option+Shift+Cmd). All 4 modifiers held together — no normal app uses this combo, so Hyper+<key> is a free namespace for global shortcuts (bind app launchers to it in Tinycast).",
-            "manipulators": [
-              {
-                "from": {
-                  "key_code": "right_option",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
-                "to": [
-                  {
-                    "key_code": "left_shift",
-                    "modifiers": [
-                      "left_command",
-                      "left_control",
-                      "left_option"
-                    ]
-                  }
-                ],
-                "type": "basic"
-              }
-            ]
-          }
-        ]
-      },
-      "devices": [
+    "profiles": [
         {
-          "identifiers": {
-            "is_keyboard": true,
-            "product_id": 45929,
-            "vendor_id": 1133
-          },
-          "manipulate_caps_lock_led": false
+            "complex_modifications": {
+                "rules": [
+                    {
+                        "description": "Caps Lock → Left Control. Plain remap, tap included: a double tap used to send Escape, which fires on the ordinary Ctrl-Ctrl of a game (crouch, spam-blocked ability) and pauses it. The physical Esc key is right there.",
+                        "manipulators": [
+                            {
+                                "from": {
+                                    "key_code": "caps_lock",
+                                    "modifiers": { "optional": ["any"] }
+                                },
+                                "to": [{ "key_code": "left_control" }],
+                                "type": "basic"
+                            }
+                        ]
+                    },
+                    {
+                        "description": "Right Option → Hyper (⌃⌥⇧⌘ / Ctrl+Option+Shift+Cmd). All 4 modifiers held together — no normal app uses this combo, so Hyper+<key> is a free namespace for global shortcuts (bind app launchers to it in Tinycast).",
+                        "manipulators": [
+                            {
+                                "from": {
+                                    "key_code": "right_option",
+                                    "modifiers": { "optional": ["any"] }
+                                },
+                                "to": [
+                                    {
+                                        "key_code": "left_shift",
+                                        "modifiers": ["left_command", "left_control", "left_option"]
+                                    }
+                                ],
+                                "type": "basic"
+                            }
+                        ]
+                    }
+                ]
+            },
+            "devices": [
+                {
+                    "identifiers": {
+                        "is_keyboard": true,
+                        "product_id": 45929,
+                        "vendor_id": 1133
+                    },
+                    "manipulate_caps_lock_led": false
+                }
+            ],
+            "name": "Default profile",
+            "selected": true,
+            "virtual_hid_keyboard": { "keyboard_type_v2": "ansi" }
         }
-      ],
-      "name": "Default profile",
-      "selected": true,
-      "virtual_hid_keyboard": {
-        "keyboard_type_v2": "ansi"
-      }
-    }
-  ]
+    ]
 }

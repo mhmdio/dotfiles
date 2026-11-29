@@ -1,4 +1,24 @@
 # ~/.zshenv on macOS (symlinked by install.sh) — read by EVERY zsh, scripts and
 # editor tasks included, so it only sets environment. Linux gets home-manager's.
 export DIRENV_LOG_FORMAT="" # quiet direnv's per-load status lines
-source "$HOME/.config/shell/path.zsh"
+
+export XDG_CONFIG_HOME="$HOME/.config"
+export XDG_CACHE_HOME="$HOME/.cache"
+export XDG_DATA_HOME="$HOME/.local/share"
+export XDG_STATE_HOME="$HOME/.local/state"
+
+# A child zsh inherits ZDOTDIR and reads $ZDOTDIR/.zshenv, so install.sh links
+# this file there as well as to ~/.zshenv.
+export ZDOTDIR="$XDG_CONFIG_HOME/zsh"
+
+# Tools that stay in $HOME unless told otherwise.
+export ANSIBLE_HOME="$XDG_DATA_HOME/ansible"
+export BUN_INSTALL="$XDG_DATA_HOME/bun"
+export CARGO_HOME="$XDG_DATA_HOME/cargo"
+export KUBECACHEDIR="$XDG_CACHE_HOME/kube"
+export KUBECONFIG="$XDG_CONFIG_HOME/kube/config"
+export NODE_REPL_HISTORY="$XDG_STATE_HOME/node_repl_history"
+export NPM_CONFIG_CACHE="$XDG_CACHE_HOME/npm"
+export TF_CLI_CONFIG_FILE="$XDG_CONFIG_HOME/terraform/terraformrc"
+
+source "$XDG_CONFIG_HOME/shell/path.zsh"
