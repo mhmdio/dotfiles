@@ -11,10 +11,10 @@ set -euo pipefail
 
 dw() { defaults write "$@"; }
 
-# ── Dock (right edge, autohide, no recents) ─────────────────────────────────
+# ── Dock (left edge, autohide, no recents) ──────────────────────────────────
 dw com.apple.dock autohide -bool true
-dw com.apple.dock orientation -string right
-dw com.apple.dock tilesize -int 48
+dw com.apple.dock orientation -string left
+dw com.apple.dock tilesize -int 54
 dw com.apple.dock show-recents -bool false
 dw com.apple.dock mru-spaces -bool false # don't reorder Spaces by recent use
 dw com.apple.dock autohide-delay -float 0
@@ -24,12 +24,13 @@ dw com.apple.dock mineffect -string scale
 dw com.apple.dock show-process-indicators -bool true
 dw com.apple.dock workspaces-auto-swoosh -bool false # don't jump Spaces on app activate
 dw com.apple.dock mcx-expose-disabled -bool true # no Mission Control on drag-to-top
-# Pinned apps, top → bottom (the dock is on the right). No pinned folders.
+# Pinned apps, top → bottom (the dock is on the left). No pinned folders.
 dw com.apple.dock persistent-others -array
 dw com.apple.dock persistent-apps -array
-for app in "Ghostty" "Obsidian" "Google Chrome" "Slack"; do
+for app in /Applications/{1Password,Rex} /System/Applications/Mail \
+  /Applications/{Obsidian,Claude,"Google Chrome",Slack}; do
   dw com.apple.dock persistent-apps -array-add \
-    "<dict><key>tile-data</key><dict><key>file-data</key><dict><key>_CFURLString</key><string>file:///Applications/${app// /%20}.app/</string><key>_CFURLStringType</key><integer>15</integer></dict></dict></dict>"
+    "<dict><key>tile-data</key><dict><key>file-data</key><dict><key>_CFURLString</key><string>file://${app// /%20}.app/</string><key>_CFURLStringType</key><integer>15</integer></dict></dict></dict>"
 done
 
 # ── Finder ──────────────────────────────────────────────────────────────────
@@ -72,13 +73,26 @@ done
 dw com.apple.screencapture type -string png
 dw com.apple.screencapture disable-shadow -bool true
 
-# ── Gatekeeper's "are you sure you want to open" nag ────────────────────────
-dw com.apple.LaunchServices LSQuarantine -bool false
-
 # ── Free ⌘Space for Tinycast: disable Spotlight's hotkeys (64 = search,
 #    65 = Finder search window). -dict-add leaves every other shortcut alone.
 dw com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 64 '<dict><key>enabled</key><false/><key>value</key><dict><key>parameters</key><array><integer>32</integer><integer>49</integer><integer>1048576</integer></array><key>type</key><string>standard</string></dict></dict>'
 dw com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 65 '<dict><key>enabled</key><false/><key>value</key><dict><key>parameters</key><array><integer>32</integer><integer>49</integer><integer>1572864</integer></array><key>type</key><string>standard</string></dict></dict>'
+
+# ── Rectangle: "Recommended" shortcuts (⌃⌥), almost maximize on ⌃⌥⇧↩ ──────
+dw com.knollsoft.Rectangle alternateDefaultShortcuts -bool true
+dw com.knollsoft.Rectangle almostMaximize -dict keyCode -int 36 modifierFlags -int 917504
+
+# ── Tinycast: ⌘Space palette; Hyper (Right Option, from Karabiner) + key ───
+# 256 = ⌘, 6912 = Hyper. Key codes: 49 space, 8 C, 1 S, 18 1, 50 `
+# Quit and reopen Tinycast (and Rectangle) to pick these up.
+tc() { dw com.abueammar.tinycast "hotkey.$1" -string "{\"combo\":{\"_0\":{\"carbonKeyCode\":$2,\"carbonModifiers\":$3}}}"; }
+tc togglePalette 49 256
+tc app.com.google.Chrome 8 6912
+tc app.com.tinyspeck.slackmacgap 1 6912
+tc app.com.1password.1password 18 6912
+tc command:clipboard-history 50 6912
+dw com.abueammar.tinycast boundAppBundleIDs -array \
+  com.1password.1password com.google.Chrome com.tinyspeck.slackmacgap
 
 killall Dock Finder SystemUIServer >/dev/null 2>&1 || true
 
