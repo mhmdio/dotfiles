@@ -78,21 +78,46 @@ dw com.apple.screencapture disable-shadow -bool true
 dw com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 64 '<dict><key>enabled</key><false/><key>value</key><dict><key>parameters</key><array><integer>32</integer><integer>49</integer><integer>1048576</integer></array><key>type</key><string>standard</string></dict></dict>'
 dw com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 65 '<dict><key>enabled</key><false/><key>value</key><dict><key>parameters</key><array><integer>32</integer><integer>49</integer><integer>1572864</integer></array><key>type</key><string>standard</string></dict></dict>'
 
+# ── Free ⌃arrows for the terminal: Mission Control, app windows, Spaces ─────
+# Each pair is the shortcut and its Shift variant.
+while read -r id key mods; do
+  dw com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add "$id" "<dict><key>enabled</key><false/><key>value</key><dict><key>parameters</key><array><integer>65535</integer><integer>$key</integer><integer>$mods</integer></array><key>type</key><string>standard</string></dict></dict>"
+done <<'KEYS'
+32 126 8650752
+34 126 8781824
+33 125 8650752
+35 125 8781824
+79 123 8650752
+80 123 8781824
+81 124 8650752
+82 124 8781824
+KEYS
+
+# ── Input source (ABC / Arabic) on Hyper+Space, freeing ⌃Space ──────────────
+dw com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 60 '<dict><key>enabled</key><true/><key>value</key><dict><key>parameters</key><array><integer>32</integer><integer>49</integer><integer>1966080</integer></array><key>type</key><string>standard</string></dict></dict>'
+
 # ── Rectangle: "Recommended" shortcuts (⌃⌥), almost maximize on ⌃⌥⇧↩ ──────
 dw com.knollsoft.Rectangle alternateDefaultShortcuts -bool true
 dw com.knollsoft.Rectangle almostMaximize -dict keyCode -int 36 modifierFlags -int 917504
 
 # ── Tinycast: ⌘Space palette; Hyper (Right Option, from Karabiner) + key ───
-# 256 = ⌘, 6912 = Hyper. Key codes: 49 space, 8 C, 1 S, 18 1, 50 `
+# 256 = ⌘, 6912 = Hyper. Key codes: 49 space, 18 1, 50 `, 8 C, 1 S, 15 R,
+# 37 L, 46 M, 31 O, 0 A
 # Quit and reopen Tinycast (and Rectangle) to pick these up.
 tc() { dw com.abueammar.tinycast "hotkey.$1" -string "{\"combo\":{\"_0\":{\"carbonKeyCode\":$2,\"carbonModifiers\":$3}}}"; }
 tc togglePalette 49 256
 tc app.com.google.Chrome 8 6912
 tc app.com.tinyspeck.slackmacgap 1 6912
 tc app.com.1password.1password 18 6912
+tc app.com.superlogical.rex 15 6912
+tc app.com.linear 37 6912
+tc app.com.apple.mail 46 6912
+tc app.md.obsidian 31 6912
+tc app.com.anthropic.claudefordesktop 0 6912
 tc command:clipboard-history 50 6912
 dw com.abueammar.tinycast boundAppBundleIDs -array \
-  com.1password.1password com.google.Chrome com.tinyspeck.slackmacgap
+  com.1password.1password com.google.Chrome com.tinyspeck.slackmacgap \
+  com.superlogical.rex com.linear com.apple.mail md.obsidian com.anthropic.claudefordesktop
 
 killall Dock Finder SystemUIServer >/dev/null 2>&1 || true
 
