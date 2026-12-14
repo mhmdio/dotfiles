@@ -2,6 +2,15 @@
 -- Default keymaps that are always set: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/keymaps.lua
 -- Add any additional keymaps here
 
+-- Set up here, not in the plugin spec: LazyVim's own Ctrl-h/j/k/l load later than
+-- plugins and would win. Does nothing outside Rex.
+if vim.env.REX_BLOCK then
+  -- The plugin looks for REX_SESSION, which Rex terminals don't set; Rex accepts
+  -- a block ID wherever it takes a session.
+  vim.env.REX_SESSION = vim.env.REX_SESSION or vim.env.REX_BLOCK
+  require("rex-navigator").setup()
+end
+
 -- ── superfile (spf) as a file picker ────────────────────────────────────────
 -- <leader>_ opens superfile as a file picker: "go find a file, open it here".
 --

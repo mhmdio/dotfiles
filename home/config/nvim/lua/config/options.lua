@@ -6,5 +6,5 @@
 vim.opt.termguicolors = true
 
 -- LazyVim ships pumblend=10; blended popups read muddy against a translucent
--- terminal. Solid menus, same reasoning as transparent_background=false.
+-- terminal. Keep menus solid.
 vim.opt.pumblend = 0

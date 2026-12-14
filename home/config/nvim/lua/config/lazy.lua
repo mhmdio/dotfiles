@@ -30,7 +30,7 @@ require("lazy").setup({
     version = false, -- always use the latest git commit
     -- version = "*", -- try installing the latest stable version for plugins that support semver
   },
-  install = { colorscheme = { "catppuccin", "habamax" } },
+  install = { colorscheme = { "github_dark_default", "habamax" } },
   -- no plugins need luarocks; skip hererocks so checkhealth stops erroring on it
   rocks = { hererocks = false },
   checker = {
