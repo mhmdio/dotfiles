@@ -106,6 +106,12 @@ link "$CFG/ghostty/config" "$XDG/ghostty/config"
 link "$CFG/superfile/config.toml" "$XDG/superfile/config.toml"
 link "$CFG/superfile/theme/terminal.toml" "$XDG/superfile/theme/terminal.toml"
 
+# tinycast: the chrome-profile helper. The per-profile commands live in devenv.
+link "$CFG/tinycast" "$XDG/tinycast"
+
+# rex: only init.lua, so cloned plugins stay out of the repo.
+link "$CFG/rex/init.lua" "$XDG/rex/init.lua"
+
 # nvim: file by file so ~/.config/nvim stays a real, writable directory.
 # lazy-lock.json links into the repo, so `:Lazy update` lands in git.
 for f in init.lua lua lazyvim.json stylua.toml .neoconf.json lazy-lock.json; do

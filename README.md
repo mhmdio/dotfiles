@@ -654,7 +654,7 @@ light):
 - **bat** → `--theme=auto` + `--theme-dark`/`--theme-light` (both ship with bat)
 - **delta** → `detect-dark-light = auto`
 - **btop** → the terminal's own 16 ANSI colours, so it never needs a flavour
-- **nvim** → catppuccin `flavour = "auto"` (nvim detects the terminal background)
+- **nvim** → GitHub default light/dark, matching Rex's Merino (nvim detects the terminal background)
 - **spf** / **glow** → native dark/light auto-detection
 - **Ghostty** & **Zed** detect the OS appearance natively
 - **starship** uses one palette-agnostic config
@@ -708,6 +708,16 @@ Appearance follows macOS through one line
 restart, and `macos-titlebar-style = hidden` keeps the chrome out of the way.
 
 Source: `home/config/ghostty/config` — validate edits with `ghostty +validate-config`.
+
+### Rex
+
+Config: `home/config/rex/init.lua` — check edits with `rex config check`, apply with `rex config reload`.
+
+| Keys | Action |
+|---|---|
+| `Ctrl-h/j/k/l` | move across Neovim splits and Rex panes (`rex-navigator`; takes over `Ctrl-l` clear-screen in shells) |
+| `⌘U` | pick a URL from the pane (`rex-fzf-url`, cloned by hand into `~/.config/rex/plugins`) |
+| `⌘R` | resize mode: arrows resize the pane, `⇧` for bigger steps, `=` balances, `Enter` leaves (replaces Rex's default Refresh Sessions) |
 
 ### Neovim — leader `Space`
 

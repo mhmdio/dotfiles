@@ -29,6 +29,7 @@ brew "superfile" # `spf` — TUI file manager
 brew "git"
 brew "git-lfs"
 brew "git-delta" # diff pager
+brew "difftastic" # syntax-aware diffs (`difft`)
 brew "lazygit"
 brew "gh" # + `gh extension install dlvhdr/gh-dash` (install.sh does it)
 brew "worktrunk"
@@ -63,6 +64,7 @@ brew "xh"
 brew "doggo"
 brew "trippy" # `trip`
 brew "bandwhich"
+brew "witr" # why is this process or port running
 brew "mtr"
 brew "iproute2mac" # `ip`
 brew "rclone"
@@ -88,8 +90,8 @@ brew "age"
 brew "sops"
 cask "1password-cli" # `op`
 
-# ── containers (colima = the Linux VM behind `docker`) ──────────────────────
-brew "colima"
+# ── containers (OrbStack = the Linux VM behind `docker`) ──────────────────────
+cask "orbstack"
 brew "docker"
 brew "docker-buildx" # plugins need ~/.docker/config.json → cliPluginsExtraDirs (install.sh)
 brew "docker-compose"
@@ -140,6 +142,7 @@ cask "hiddenbar"
 cask "iina"
 cask "karabiner-elements"
 cask "keepingyouawake"
+cask "monitorcontrol" # external display brightness/volume
 cask "obsidian"
 cask "rectangle" # window snapping
 cask "shottr"
