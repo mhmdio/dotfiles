@@ -82,3 +82,15 @@ setopt INTERACTIVE_COMMENTS
 
 # Change directory by typing directory name
 setopt AUTO_CD
+
+# Cursor shape follows the vi mode: block in normal, beam in insert. Hooks rather
+# than a keymap-select widget of our own — starship wraps that one for the prompt.
+autoload -Uz add-zle-hook-widget
+_vi_cursor_shape() {
+  case $KEYMAP in
+    vicmd) print -n '\e[2 q' ;;
+    *) print -n '\e[6 q' ;;
+  esac
+}
+add-zle-hook-widget keymap-select _vi_cursor_shape
+add-zle-hook-widget line-init _vi_cursor_shape

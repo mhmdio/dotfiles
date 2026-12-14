@@ -1,6 +1,6 @@
 add_newline = true
 command_timeout = 200
-format = "[$directory$git_branch$git_status]($style)$terraform$cmd_duration$line_break$character"
+format = "[$directory$git_branch$git_status]($style)${custom.prod}$terraform$cmd_duration$line_break$character"
 # AWS sits on the right of the input line: it's ambient state, not something you
 # read before typing, and off the left it stops pushing the cursor around when a
 # profile is exported. zsh redraws it as RPROMPT and hides it if a long command
@@ -10,6 +10,11 @@ right_format = "$aws"
 [character]
 error_symbol = "[✗](bold cyan)"
 success_symbol = "[❯](bold cyan)"
+# vi normal mode (the cursor goes to a block too — zoptions.zsh).
+vimcmd_symbol = "[❮](bold green)"
+vimcmd_replace_symbol = "[❮](bold purple)"
+vimcmd_replace_one_symbol = "[❮](bold purple)"
+vimcmd_visual_symbol = "[❮](bold yellow)"
 
 [directory]
 truncation_length = 2
@@ -65,3 +70,11 @@ style = "yellow"
 symbol = '󱁢 '
 format = '[$symbol]($style)'
 style = 'bold purple'
+
+# Loud when the shell's AWS profile is a production one. The aws module can't
+# change colour by value, so this is a separate module; the dim profile name on
+# the right stays for every other profile.
+[custom.prod]
+when = 'case "$AWS_PROFILE" in *prod*) true ;; *) false ;; esac'
+command = "echo PROD"
+format = "[ $output ](bold white bg:red) "
