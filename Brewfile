@@ -133,6 +133,7 @@ cask "1password"
 cask "android-platform-tools" # `adb`
 cask "claude"
 cask "codex"
+cask "copilot-cli"
 cask "drawio"
 cask "dropbox"
 cask "ardia-browser/tap/ardia" # main browser; `ardia` CLI is enabled in Settings › Plugins

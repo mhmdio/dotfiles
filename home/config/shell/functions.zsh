@@ -121,3 +121,10 @@ work() {
   rex do session.select session_id="$session" >/dev/null 2>&1 ||
     print "work: session '$name' is ready; switch to it in Rex"
 }
+
+# hcloud with its token read from 1Password on each call, so none is kept on disk.
+hcloud() {
+  local token
+  token=$(op read --account my.1password.com "op://tpfxbto4uhqcrhclkuejbgkzlm/tpmhh5npotjxdareijkpyxbkda/credential") || return 1
+  HCLOUD_TOKEN=$token command hcloud "$@"
+}
