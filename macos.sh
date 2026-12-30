@@ -97,9 +97,18 @@ KEYS
 # ── Input source (ABC / Arabic) on Hyper+Space, freeing ⌃Space ──────────────
 dw com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 60 '<dict><key>enabled</key><true/><key>value</key><dict><key>parameters</key><array><integer>32</integer><integer>49</integer><integer>1966080</integer></array><key>type</key><string>standard</string></dict></dict>'
 
-# ── Rectangle: "Recommended" shortcuts (⌃⌥), almost maximize on ⌃⌥⇧↩ ──────
+# ── Rectangle: main actions on ⌥⌘, the rest on "Recommended" ⌃⌥ ────────────
+# ⌥⌘arrows = halves, ⌥⌘↩ = maximize, ⌥⌘⇧↩ = almost maximize. Corners, thirds
+# and center stay on ⌃⌥: ⌥⌘I/J/C are browser dev tools and ⌥⌘D hides the Dock.
+# 1572864 = ⌥⌘, 1703936 = ⌥⌘⇧. Quit Rectangle first and reopen it after.
+rect() { dw com.knollsoft.Rectangle "$1" -dict keyCode -int "$2" modifierFlags -int "$3"; }
 dw com.knollsoft.Rectangle alternateDefaultShortcuts -bool true
-dw com.knollsoft.Rectangle almostMaximize -dict keyCode -int 36 modifierFlags -int 917504
+rect leftHalf 123 1572864
+rect rightHalf 124 1572864
+rect bottomHalf 125 1572864
+rect topHalf 126 1572864
+rect maximize 36 1572864
+rect almostMaximize 36 1703936
 
 # ── Tinycast: ⌘Space palette; Hyper (Right Option, from Karabiner) + key ───
 # 256 = ⌘, 6912 = Hyper. Key codes: 49 space, 18 1, 50 `, 8 C (Ardia), 1 S, 15 R,
