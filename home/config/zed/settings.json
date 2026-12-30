@@ -66,9 +66,12 @@
   "text_rendering_mode": "platform_default",
   "vim_mode": false,
   "project_panel": {
+    "sort_order": "extension",
+    "git_status_indicator": true,
+    "diagnostic_badges": true,
     "sort_mode": "directories_first",
     "hide_hidden": false,
-    "hide_root": false,
+    "hide_root": true,
     "entry_spacing": "standard",
     "default_width": 250.0,
     "dock": "left",
