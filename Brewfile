@@ -136,6 +136,7 @@ cask "codex"
 cask "drawio"
 cask "dropbox"
 cask "ghostty"
+cask "ardia-browser/tap/ardia" # main browser; `ardia` CLI is enabled in Settings › Plugins
 cask "google-chrome"
 cask "google-drive"
 cask "hiddenbar"

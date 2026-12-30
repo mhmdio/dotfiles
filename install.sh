@@ -106,8 +106,10 @@ link "$CFG/ghostty/config" "$XDG/ghostty/config"
 link "$CFG/superfile/config.toml" "$XDG/superfile/config.toml"
 link "$CFG/superfile/theme/terminal.toml" "$XDG/superfile/theme/terminal.toml"
 
-# tinycast: the chrome-profile helper. The per-profile commands live in devenv.
+# tinycast: the ardia-profile helper. The per-profile commands live in devenv.
 link "$CFG/tinycast" "$XDG/tinycast"
+# ardia: settings and shortcuts; Ardia reads this file and never writes it.
+link "$CFG/ardia/config.json" "$XDG/ardia/config.json"
 
 # rex: only init.lua, so cloned plugins stay out of the repo.
 link "$CFG/rex/init.lua" "$XDG/rex/init.lua"

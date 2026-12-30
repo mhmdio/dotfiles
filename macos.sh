@@ -102,12 +102,12 @@ dw com.knollsoft.Rectangle alternateDefaultShortcuts -bool true
 dw com.knollsoft.Rectangle almostMaximize -dict keyCode -int 36 modifierFlags -int 917504
 
 # ── Tinycast: ⌘Space palette; Hyper (Right Option, from Karabiner) + key ───
-# 256 = ⌘, 6912 = Hyper. Key codes: 49 space, 18 1, 50 `, 8 C, 1 S, 15 R,
+# 256 = ⌘, 6912 = Hyper. Key codes: 49 space, 18 1, 50 `, 8 C (Ardia), 1 S, 15 R,
 # 37 L, 46 M, 31 O, 0 A
 # Quit and reopen Tinycast (and Rectangle) to pick these up.
 tc() { dw com.abueammar.tinycast "hotkey.$1" -string "{\"combo\":{\"_0\":{\"carbonKeyCode\":$2,\"carbonModifiers\":$3}}}"; }
 tc togglePalette 49 256
-tc app.com.google.Chrome 8 6912
+tc app.com.ardia.browser 8 6912
 tc app.com.tinyspeck.slackmacgap 1 6912
 tc app.com.1password.1password 18 6912
 tc app.com.superlogical.rex 15 6912
@@ -117,7 +117,7 @@ tc app.md.obsidian 31 6912
 tc app.com.anthropic.claudefordesktop 0 6912
 tc command:clipboard-history 50 6912
 dw com.abueammar.tinycast boundAppBundleIDs -array \
-  com.1password.1password com.google.Chrome com.tinyspeck.slackmacgap \
+  com.1password.1password com.ardia.browser com.tinyspeck.slackmacgap \
   com.superlogical.rex com.linear com.apple.mail md.obsidian com.anthropic.claudefordesktop
 
 killall Dock Finder SystemUIServer >/dev/null 2>&1 || true

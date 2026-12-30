@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# ardia-profile NAME — focus the Ardia window showing profile NAME, or open one.
+set -euo pipefail
+PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"
+name=${1:?usage: ardia-profile NAME}
+
+open -a Ardia
+# The control socket is not up for a moment after a cold launch.
+for _ in {1..50}; do
+  profiles=$(ardia call profiles.list --json 2>/dev/null) && break
+  sleep 0.2
+done
+
+id=$(jq -r --arg n "$name" '[.. | objects | select(.name? == $n)][0].id // empty' <<<"${profiles:-null}")
+[[ -n $id ]] || { echo "no Ardia profile named '$name'" >&2; exit 1; }
+
+window=$(ardia call windows --json |
+  jq -r --arg p "$id" '[.. | objects | select(.profile? == $p and .kind? == "normal")][0].id // empty')
+
+if [[ -n $window ]]; then
+  ardia call windows.focus -p window="$window" >/dev/null
+else
+  ardia call windows.create -p profile="$id" >/dev/null
+fi
