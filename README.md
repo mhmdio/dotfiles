@@ -46,7 +46,7 @@ flowchart BT
     CLI tools · runtimes · zsh · dotfiles
     home/ — linux.nix · server.nix`"]
     CFG["`**home/config/**
-    the dotfiles — shell · nvim · git · ghostty …
+    the dotfiles — shell · nvim · git · rex …
     one tree, both platforms`"]
     DEV["`**Per-client toolchains**
     kubectl · terraform · helm …
@@ -215,7 +215,7 @@ dotfiles/
     ├── theme-mocha.nix   # catppuccin/nix Mocha — Linux side only; the Mac autoswitches
     ├── packages/         # nixpkgs tools — core.nix (everywhere) + workstation.nix (desktop)
     ├── dotfiles/         # → read-only ~/.config symlinks on Linux, split the same core/workstation way
-    └── config/           # the actual dotfiles, both platforms (shell/ nvim/ zed/ ghostty/ …)
+    └── config/           # the actual dotfiles, both platforms (shell/ nvim/ zed/ rex/ …)
         └── shell/path.zsh  # PATH order for both: GNU gnubin > Homebrew > system
 ```
 
@@ -656,12 +656,11 @@ light):
 - **btop** → the terminal's own 16 ANSI colours, so it never needs a flavour
 - **nvim** → GitHub default light/dark, matching Rex's Merino (nvim detects the terminal background)
 - **spf** / **glow** → native dark/light auto-detection
-- **Ghostty** & **Zed** detect the OS appearance natively
+- **Zed** detects the OS appearance natively
 - **starship** uses one palette-agnostic config
 - **wallpaper** → dynamic `.heic`s, each carrying its own light and dark image (see [Thanks](#thanks))
 
-Ghostty itself switches its Catppuccin Mocha/Latte palette with the OS (`theme = light:…,dark:…`), so the
-16 ANSI colours everything reads also flip. Toggle the OS appearance — terminal
+Toggle the OS appearance — terminal
 tools follow live, GUI apps on relaunch.
 
 **One exception, and it's deliberate: [gh-dash](https://github.com/dlvhdr/gh-dash).**
@@ -690,24 +689,6 @@ Two modifier **foundations**, set in Karabiner (`home/config/karabiner/karabiner
 |---|---|---|
 | **Hyper** | Right Option → `⌃⌥⇧⌘` | Global namespace — app launch and clipboard history (bound in Tinycast's settings). No app uses all four mods, so nothing collides. |
 | **Caps → Ctrl** | `Caps` = `Ctrl`, held or tapped | The comfortable Ctrl for the terminal/editor (nvim, zsh vi-mode). A plain remap — a double-tap-for-Esc rule fires on the ordinary Ctrl-Ctrl of a game and pauses it. |
-
-### Ghostty
-
-Deliberately thin. Rex is the multiplexer for work (`work` opens the session);
-the Ghostty config sets a font and a theme and leaves every default key alone:
-
-| Keys | Action |
-|---|---|
-| `⌘T` · `⌘⇧[` / `⌘⇧]` · `⌃⇥` | new tab · previous / next · cycle |
-| `⌘1..8` | jump to tab |
-| `⌘D` / `⇧⌘D` · `⌘[` / `⌘]` | split right / down · move between splits |
-| `⌘W` | close the split (or the tab, if it's the last one) |
-
-Appearance follows macOS through one line
-(`theme = light:Catppuccin Latte,dark:Catppuccin Mocha`) with no wrapper and no
-restart, and `macos-titlebar-style = hidden` keeps the chrome out of the way.
-
-Source: `home/config/ghostty/config` — validate edits with `ghostty +validate-config`.
 
 ### Rex
 

@@ -9,7 +9,7 @@
 #
 # Every other superfile theme hardcodes hex, which pins it to one appearance.
 # This one names ANSI colour SLOTS instead, so the terminal decides what they
-# are: Ghostty paints Catppuccin Latte in light mode and Mocha in dark, and
+# are: it paints a light palette in light mode and a dark one in dark, and
 # superfile follows along with no wrapper, no second config, and no restart —
 # the same approach as btop's TTY theme and delta/fzf here.
 #

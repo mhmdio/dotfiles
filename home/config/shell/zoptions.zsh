@@ -1,4 +1,4 @@
-# Vi key bindings — matches nvim/ghostty copy-mode mental model.
+# Vi key bindings — matches nvim/terminal copy-mode mental model.
 # Esc enters normal mode. (Caps is a plain Ctrl — see karabiner.json.)
 bindkey -v
 # Wait after ESC before deciding it's a standalone Esc (centiseconds).

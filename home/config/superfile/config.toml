@@ -53,7 +53,7 @@ show_panel_footer_info = true
 
 #-- Theme
 # "terminal" paints from the terminal's own 16 ANSI colours instead of hardcoded
-# hex, so it follows Ghostty's Catppuccin latte/mocha as macOS switches
+# hex, so it follows the terminal's light/dark palette as macOS switches
 # appearance — the same trick btop's TTY theme uses. See theme/terminal.toml.
 theme = "terminal"
 

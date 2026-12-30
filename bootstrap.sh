@@ -160,9 +160,9 @@ fi
 # --- Done -------------------------------------------------------------------
 printf '\n%s%s  ✓ dotfiles ready%s\n' "$GREEN" "$B" "$R"
 if [ "$OS" = "Darwin" ]; then
-  info "opening Ghostty — your themed terminal with the right fonts…"
-  open -a Ghostty 2>/dev/null \
-    || warn "open Ghostty yourself for the Nerd-Font icons"
+  info "opening Rex — your terminal…"
+  open -a Rex 2>/dev/null \
+    || warn "Rex is not installed — install it, then open it"
   info "configs are live symlinks into the repo; after Brewfile edits run: ${B}./install.sh${R}"
 else
   info "open a new shell; apply future changes with: ${B}nix run .#linux${R}"
