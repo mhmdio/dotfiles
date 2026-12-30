@@ -145,6 +145,7 @@ cask "keepingyouawake"
 cask "monitorcontrol" # external display brightness/volume
 cask "obsidian"
 cask "rectangle" # window snapping
+cask "rex-app" # terminal and multiplexer; config in home/config/rex
 cask "shottr"
 cask "slack"
 cask "tailscale-app"
