@@ -78,8 +78,8 @@ dw com.apple.screencapture disable-shadow -bool true
 dw com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 64 '<dict><key>enabled</key><false/><key>value</key><dict><key>parameters</key><array><integer>32</integer><integer>49</integer><integer>1048576</integer></array><key>type</key><string>standard</string></dict></dict>'
 dw com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 65 '<dict><key>enabled</key><false/><key>value</key><dict><key>parameters</key><array><integer>32</integer><integer>49</integer><integer>1572864</integer></array><key>type</key><string>standard</string></dict></dict>'
 
-# ── Free ⌃arrows for the terminal: Mission Control, app windows, Spaces ─────
-# Each pair is the shortcut and its Shift variant.
+# ── Free ⌃arrows and ⌃1 for the terminal ────────────────────────────────────
+# Arrow pairs are the shortcut and its Shift variant; 118 is "Switch to Desktop 1".
 while read -r id key mods; do
   dw com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add "$id" "<dict><key>enabled</key><false/><key>value</key><dict><key>parameters</key><array><integer>65535</integer><integer>$key</integer><integer>$mods</integer></array><key>type</key><string>standard</string></dict></dict>"
 done <<'KEYS'
@@ -91,6 +91,7 @@ done <<'KEYS'
 80 123 8781824
 81 124 8650752
 82 124 8781824
+118 18 262144
 KEYS
 
 # ── Input source (ABC / Arabic) on Hyper+Space, freeing ⌃Space ──────────────
