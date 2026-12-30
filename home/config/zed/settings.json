@@ -13,6 +13,7 @@
   },
   "bottom_dock_layout": "contained",
   "debugger": {
+    "button": false,
     "dock": "right"
   },
   "outline_panel": {
@@ -101,7 +102,7 @@
   "buffer_font_size": 15.0,
   "theme": {
     "mode": "system",
-    "light": "Catppuccin Latte (Blur) [Heavy]",
-    "dark": "Catppuccin Mocha (Blur) [Heavy]",
+    "light": "Catppuccin Latte",
+    "dark": "Catppuccin Mocha",
   },
 }
