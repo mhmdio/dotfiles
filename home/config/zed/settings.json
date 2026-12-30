@@ -7,6 +7,10 @@
 // custom settings, run `zed: open default settings` from the
 // command palette (cmd-shift-p / ctrl-shift-p)
 {
+  "disable_ai": true,
+  "title_bar": {
+    "show_sign_in": false
+  },
   "bottom_dock_layout": "contained",
   "debugger": {
     "dock": "right"
@@ -15,15 +19,18 @@
     "dock": "right"
   },
   "collaboration_panel": {
+    "button": false,
     "dock": "right"
   },
   "cli_default_open_behavior": "new_window",
   "agent_buffer_font_size": 16.0,
   "agent_ui_font_size": 16.0,
   "agent": {
+    "threads_sidebar": {
+      "position": "right"
+    },
     "dock": "right",
     "play_sound_when_agent_done": "when_hidden",
-    "sidebar_side": "right",
     "model_parameters": []
   },
   "edit_predictions": {
@@ -56,7 +63,7 @@
     "tree_view": false,
   },
   "text_rendering_mode": "platform_default",
-  "vim_mode": true,
+  "vim_mode": false,
   "project_panel": {
     "sort_mode": "directories_first",
     "hide_hidden": false,
@@ -94,7 +101,7 @@
   "buffer_font_size": 15.0,
   "theme": {
     "mode": "system",
-    "light": "Catppuccin Latte",
-    "dark": "Catppuccin Mocha",
+    "light": "Catppuccin Latte (Blur) [Heavy]",
+    "dark": "Catppuccin Mocha (Blur) [Heavy]",
   },
 }
