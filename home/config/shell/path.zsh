@@ -25,5 +25,6 @@ path=(
   $path
   "$HOME/.local/bin"
   "$HOME/go/bin"(N/)
+  "$HOME/.local/share/pnpm/bin"
 )
 typeset -U path fpath

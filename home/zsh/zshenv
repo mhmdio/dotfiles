@@ -22,3 +22,11 @@ export NPM_CONFIG_CACHE="$XDG_CACHE_HOME/npm"
 export TF_CLI_CONFIG_FILE="$XDG_CONFIG_HOME/terraform/terraformrc"
 
 source "$XDG_CONFIG_HOME/shell/path.zsh"
+
+# ASCII BOAT SHELL INTEGRATION START boat
+case ":$PATH:" in
+  *":/Users/mohammed/.ascii/bin:"*) ;;
+  *) PATH="/Users/mohammed/.ascii/bin:$PATH" ;;
+esac
+export PATH
+# ASCII BOAT SHELL INTEGRATION END boat
