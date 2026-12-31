@@ -560,8 +560,9 @@ Linux profile, servers included — **except the *(desktop)* ones**, which live 
 
 Not in nixpkgs on purpose — claude and codex each ship their own
 self-updating installer, so pinning them to a flake would freeze them until the
-next `make update`. (On the Mac, codex is a `Brewfile` cask instead.) `ai-update` drives each one's updater and `cc` / `cx`
-run them with permissions bypassed (`home/config/shell/ai.zsh`). Worktrees are
+next `make update`. (On the Mac, codex is a `Brewfile` cask instead.) `ai-update` drives each one's updater. `cc`
+runs Claude Code normally, and `ccx` / `cx` run Claude Code / Codex with permissions
+bypassed (`home/config/shell/ai.zsh`). Worktrees are
 plain `git worktree add`.
 
 **fetch / pretty**

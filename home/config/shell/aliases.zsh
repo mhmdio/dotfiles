@@ -50,7 +50,7 @@ alias lzd='lazydocker'
 alias v='nvim'
 (( ${+commands[zeditor]} )) && alias zed='zeditor'  # nixpkgs (Linux) names Zed's CLI `zeditor`; the macOS cask ships `zed`
 n() { if [[ $# -eq 0 ]]; then nvim .; else nvim "$@"; fi; }
-# AI CLIs live in ~/.config/shell/ai.zsh: `cc`/`cx` run claude/codex
+# AI CLIs live in ~/.config/shell/ai.zsh: `cc`/`ccx`/`cx` run claude/codex
 # here with permissions bypassed; `ai-update` upgrades both.
 alias reload='exec zsh'      # re-exec the shell cleanly
 

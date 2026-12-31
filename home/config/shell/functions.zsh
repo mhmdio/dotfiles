@@ -86,7 +86,7 @@ if (( ${+commands[,]} )); then
   }
 fi
 
-# AI coding tools — `cc`/`cx` and `ai-update` — live in ~/.config/shell/ai.zsh
+# AI coding tools — `cc`/`ccx`/`cx` and `ai-update` — live in ~/.config/shell/ai.zsh
 
 # Open (or reuse) the work session in Rex: code, shell, git and ai tabs.
 work() {

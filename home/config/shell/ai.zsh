@@ -1,7 +1,8 @@
-# AI coding tools — full-permission aliases + the updater.
+# AI coding tools — launch aliases + the updater.
 # Sourced from ~/.config/shell/all.zsh
 #
-#   cc / cx        run that CLI right here, permission prompts off
+#   cc             run Claude Code right here, in its default permission mode (auto)
+#   ccx / cx       run Claude Code / Codex right here, permission checks off
 #   ai-update      update the installed AI CLIs
 #
 # Worktrees used to live here (`ai <name>` created one and launched a CLI in it).
@@ -16,8 +17,9 @@
 #                update: `brew upgrade --cask codex` — it's a cask (Brewfile)
 # ─────────────────────────────────────────────────────────────────────────────
 
-# Run one CLI in the current directory with permissions bypassed.
-alias cc='claude --dangerously-skip-permissions'
+# Run one CLI in the current directory. The x variants bypass permissions.
+alias cc='claude'
+alias ccx='claude --dangerously-skip-permissions'
 alias cx='codex --yolo'
 
 # ── updates ──────────────────────────────────────────────────────────────────

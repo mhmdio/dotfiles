@@ -1,7 +1,7 @@
 # Claude Code helpers
 # Sourced from ~/.config/shell/all
 #
-# The `cc` alias (claude with permissions bypassed) lives in
+# The `cc` (claude) and `ccx` (permissions bypassed) aliases live in
 # ~/.config/shell/ai.zsh. What's left here is Claude-specific: resuming its
 # transcripts.
 #
