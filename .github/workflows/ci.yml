@@ -1,9 +1,7 @@
 name: ci
 
-# Lint + format + workflows + eval — no system build. Eval instantiates every config
-# through the module system, so a renamed package or invalid option fails here.
-# The full home builds (checks.*.home / .server) are left to local
-# `make check`. The Mac isn't Nix-managed (Homebrew), so there is nothing to eval.
+# shellcheck + the workflow tests, which stub out brew and never install anything.
+# Same as `make check` locally.
 on:
   push:
     branches: [main]
@@ -15,27 +13,18 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   check:
-    name: lint · fmt · workflows · eval
+    name: lint · tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: DeterminateSystems/nix-installer-action@v22
-      - name: lint  ·  deadnix · statix · shellcheck
-        run: nix build -L --no-link .#checks.x86_64-linux.lint
-      - name: fmt   ·  nixfmt --check
-        run: nix build -L --no-link .#checks.x86_64-linux.fmt
-      - name: workflows  ·  bootstrap + apply + shell regressions
-        run: nix build -L --no-link .#checks.x86_64-linux.workflows
-      - name: eval  ·  home + server configs
-        run: |
-          user="$(nix eval --raw --file username.nix)"
-          nix eval --raw .#homeConfigurations."$user".activationPackage.drvPath
-          nix eval --raw .#homeConfigurations."$user-aarch64".activationPackage.drvPath
-          # Headless profile (home/server.nix) — the account is the flake's
-          # serverUser, not username.nix; -aarch64 is what the Hetzner cax11 uses.
-          server="$(nix eval --raw .#homeConfigurations --apply \
-            'c: builtins.head (builtins.filter (n: builtins.match ".*-server" n != null) (builtins.attrNames c))')"
-          nix eval --raw .#homeConfigurations."$server".activationPackage.drvPath
-          nix eval --raw .#homeConfigurations."$server-aarch64".activationPackage.drvPath
+      - name: install zsh
+        run: sudo apt-get update -q && sudo apt-get install -y -q zsh
+      - name: lint  ·  shellcheck
+        run: make lint
+      - name: tests  ·  bootstrap + shell regressions
+        run: make test

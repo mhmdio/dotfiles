@@ -1,35 +1,17 @@
 #!/usr/bin/env bash
 # ============================================================================
-# dotfiles bootstrap — one command on a fresh machine (macOS or Linux):
+# dotfiles bootstrap — one command on a fresh Mac:
 #
 #   curl -fsSL https://raw.githubusercontent.com/mhmdio/dotfiles/main/bootstrap.sh | bash
 #
-# macOS  → Xcode CLT → Homebrew → clone → install.sh (Brewfile + links) → macos.sh
-# Linux  → Lix → standalone home-manager → switch  (non-NixOS; no system layer)
+# Xcode CLT → Homebrew → clone → install.sh (Brewfile + links) → macos.sh
 #
-# Idempotent: re-running refreshes the clone and re-applies. On Linux the account
-# to build for is auto-stamped from $DOTFILES_USER (defaults to $USER).
+# Idempotent: re-running refreshes the clone and re-applies.
 # ============================================================================
 set -euo pipefail
 
 REPO_URL="${DOTFILES_REPO_URL:-https://github.com/mhmdio/dotfiles}"
-# On Linux this must match `repo` in home/dotfiles/workstation.nix — that module
-# points ~/.config/nvim/lazy-lock.json at a file INSIDE this checkout, so a
-# mismatch leaves nvim with a dangling lockfile symlink it cannot read or update.
-# The check after the clone catches drift. (The Mac's install.sh links from
-# wherever the checkout is, so any path works there.)
 REPO_DIR="${DOTFILES_DIR:-$HOME/Developer/dotfiles}"
-DOTFILES_USER="${DOTFILES_USER:-${USER:-$(id -un)}}"
-# Bootstrap DRIVER frontend that runs the first Linux switch — pinned to a stable
-# release for a dependable first run. The flake's own inputs (nixpkgs/home-manager
-# on master) build the actual config, so this 25.11-vs-unstable skew is intentional.
-HM_REF="github:nix-community/home-manager/release-25.11"
-
-# Quieten one-time bootstrap eval noise: enable flakes, allow `or` as an
-# identifier (nixpkgs lib still uses it), drop the empty root channels path.
-NIX_ENV='export NIX_PATH=
-export NIX_CONFIG="extra-experimental-features = nix-command flakes
-extra-deprecated-features = or-as-identifier"'
 
 # --- pretty output ----------------------------------------------------------
 if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
@@ -43,56 +25,33 @@ info() { printf '  %s%s%s\n' "$D" "$1" "$R"; }
 ok()   { printf '  %s✓%s %s\n' "$GREEN" "$R" "$1"; }
 warn() { printf '  %s!%s %s\n' "$YELLOW" "$R" "$1"; }
 banner() {
-  printf '\n%s%s  dotfiles%s %s— declarative dev machine, one command%s\n' \
+  printf '\n%s%s  dotfiles%s %s— a set-up Mac, one command%s\n' \
     "$CYAN" "$B" "$R" "$D" "$R"
   printf '%s  ────────────────────────────────────────────────%s\n' "$D" "$R"
 }
 
-OS="$(uname -s)"
+[ "$(uname -s)" = Darwin ] || { echo "bootstrap.sh is macOS-only" >&2; exit 1; }
 banner
 
-# --- Layer -1 (macOS only): Xcode Command Line Tools (git, cc) --------------
-if [ "$OS" = "Darwin" ] && ! xcode-select -p >/dev/null 2>&1; then
+# --- Xcode Command Line Tools (git, cc) -------------------------------------
+if ! xcode-select -p >/dev/null 2>&1; then
   step "Xcode Command Line Tools"
   warn "Accept the GUI prompt, then re-run this script."
   xcode-select --install || true
   exit 1
 fi
 
-# --- Layer 0 (Linux only): Lix (Nix interpreter + daemon) -------------------
-# The Mac has no Nix at all — Homebrew owns it (below).
-if [ "$OS" != "Darwin" ]; then
-  step "Nix (Lix)"
-  if ! command -v nix >/dev/null 2>&1; then
-    info "installing Lix…"
-    curl --proto '=https' --tlsv1.2 -sSf -L https://install.lix.systems/lix | sh -s -- install
-    ok "Lix installed"
-  else
-    ok "already installed"
-  fi
-  # Lix's nix-daemon.sh reads $ZSH_VERSION unguarded, so relax nounset while sourcing.
-  if [ -e /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh ]; then
-    set +u
-    # runtime path, absent at lint time
-    # shellcheck disable=SC1091
-    . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
-    set -u
-  fi
+# --- Homebrew — every package ------------------------------------------------
+step "Homebrew"
+if [ ! -x /opt/homebrew/bin/brew ] && ! command -v brew >/dev/null 2>&1; then
+  info "installing Homebrew…"
+  NONINTERACTIVE=1 /bin/bash -c \
+    "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+  ok "Homebrew installed"
+else
+  ok "already installed"
 fi
-
-# --- Layer 0 (macOS only): Homebrew — every package on the Mac -------------
-if [ "$OS" = "Darwin" ]; then
-  step "Homebrew"
-  if [ ! -x /opt/homebrew/bin/brew ] && ! command -v brew >/dev/null 2>&1; then
-    info "installing Homebrew…"
-    NONINTERACTIVE=1 /bin/bash -c \
-      "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-    ok "Homebrew installed"
-  else
-    ok "already installed"
-  fi
-  [ -x /opt/homebrew/bin/brew ] && eval "$(/opt/homebrew/bin/brew shellenv)"
-fi
+command -v brew >/dev/null 2>&1 || eval "$(/opt/homebrew/bin/brew shellenv)"
 
 # --- Clone, or refresh an existing clone to the published state -------------
 step "Repo"
@@ -105,10 +64,10 @@ if [ ! -e "$REPO_DIR/.git" ]; then
 else
   # Reset (not pull): single force-pushed commit means histories diverge. Guard
   # first — bail rather than discard local work (including untracked files,
-  # which reset --hard can overwrite when upstream adds the same path). Only
-  # the exact auto-stamped username.nix is exempt. Override: DOTFILES_FORCE_RESET=1.
+  # which reset --hard can overwrite when upstream adds the same path).
+  # Override: DOTFILES_FORCE_RESET=1.
   git -C "$REPO_DIR" fetch --quiet origin
-  dirty="$(git -C "$REPO_DIR" status --porcelain --untracked-files=all -- . ':(top,exclude)username.nix')"
+  dirty="$(git -C "$REPO_DIR" status --porcelain --untracked-files=all)"
   ahead="$(git -C "$REPO_DIR" rev-list --count origin/main..HEAD)"
   if [ "${DOTFILES_FORCE_RESET:-}" != 1 ] && { [ -n "$dirty" ] || [ "$ahead" != 0 ]; }; then
     warn "local work in $REPO_DIR may be lost by 'git reset --hard origin/main':"
@@ -122,48 +81,17 @@ else
 fi
 cd "$REPO_DIR"
 
-if [ "$OS" != "Darwin" ]; then
-  # Both sides name the checkout independently (this script has to know it
-  # before there is a repo to read it from), so verify they agree rather than
-  # silently shipping a broken lockfile symlink.
-  expected="$(sed -n 's|.*repo = .*homeDirectory}/\(.*\)";|\1|p' \
-    home/dotfiles/workstation.nix 2>/dev/null || true)"
-  if [ -n "$expected" ] && [ "$REPO_DIR" != "$HOME/$expected" ]; then
-    warn "checkout is $REPO_DIR but home/dotfiles/workstation.nix expects \$HOME/$expected"
-    warn "nvim's lazy-lock.json symlink will dangle — make the two match"
-  fi
-
-  # Stamp the account to build for; the flake reads ./username.nix (pure eval).
-  { echo '# Auto-stamped by bootstrap.sh — the account this machine builds for.'
-    printf '"%s"\n' "$DOTFILES_USER"; } > username.nix
-  git add username.nix
-  ok "building for account: ${B}${DOTFILES_USER}${R}"
-fi
-
 # --- Activate ----------------------------------------------------------------
 step "Activate"
-if [ "$OS" = "Darwin" ]; then
-  info "Brewfile + config links (install.sh) — first run downloads a lot, be patient"
-  ./install.sh
-  info "macOS defaults (macos.sh)"
-  ./macos.sh
-  ok "Mac configured"
-else
-  HM_TARGET="$DOTFILES_USER"
-  case "$(uname -m)" in aarch64 | arm64) HM_TARGET="${DOTFILES_USER}-aarch64" ;; esac
-  info "home-manager (.#$HM_TARGET)"
-  eval "$NIX_ENV"
-  nix run "$HM_REF" -- switch --flake "$REPO_DIR#$HM_TARGET" -b backup
-  ok "home environment activated"
-fi
+info "Brewfile + config links (install.sh) — first run downloads a lot, be patient"
+./install.sh
+info "macOS defaults (macos.sh)"
+./macos.sh
+ok "Mac configured"
 
 # --- Done -------------------------------------------------------------------
 printf '\n%s%s  ✓ dotfiles ready%s\n' "$GREEN" "$B" "$R"
-if [ "$OS" = "Darwin" ]; then
-  info "opening Rex — your terminal…"
-  open -a Rex 2>/dev/null \
-    || warn "Rex is not installed — install it, then open it"
-  info "configs are live symlinks into the repo; after Brewfile edits run: ${B}./install.sh${R}"
-else
-  info "open a new shell; apply future changes with: ${B}nix run .#linux${R}"
-fi
+info "opening Rex — your terminal…"
+open -a Rex 2>/dev/null \
+  || warn "Rex is not installed — install it, then open it"
+info "configs are live symlinks into the repo; after Brewfile edits run: ${B}./install.sh${R}"

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # ============================================================================
-# macOS preferences — what nix-darwin's `system.defaults` used to apply. They
-# live in preference plists and persist on their own, so this only needs to run
-# on a fresh Mac or after changing a value here. Some take effect at next login.
+# macOS preferences. They live in preference plists and persist on their own, so
+# this only needs to run on a fresh Mac or after changing a value here. Some take
+# effect at next login.
 #
 #   ./macos.sh
 # ============================================================================

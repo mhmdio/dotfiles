@@ -12,22 +12,13 @@ _zcache="${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
 source "$HOME/.config/shell/path.zsh"
 
 # ── Completion ───────────────────────────────────────────────────────────────
-# The only compinit that runs (macOS's /etc/zshrc runs none; home-manager's
-# global one is off), and it takes the cheap -C path whenever it can. -C never
-# rescans, so the dump is keyed to whatever changes when fpath's contents do —
-# a plain `-C` against a fixed filename is what once silently froze completions
-# for three months.
-#
-#   Linux (home-manager): the nix profile's store path — a new generation means
-#     a new key. Probe rather than assume: a path that does not exist comes back
-#     from `:A` unresolved, keying the dump on the bare username forever.
-#   macOS (Homebrew): the mtime of brew's site-functions directory, which moves
-#     whenever a formula's completion is linked or unlinked.
+# The only compinit that runs (macOS's /etc/zshrc runs none), and it takes the
+# cheap -C path whenever it can. -C never rescans, so the dump is keyed to the
+# mtime of brew's site-functions directory, which moves whenever a formula's
+# completion is linked or unlinked — a plain `-C` against a fixed filename is
+# what once silently froze completions for three months.
 _zkey=
-for _p in "$HOME/.local/state/nix/profiles/home-manager" "$HOME/.nix-profile"; do
-  [[ -e $_p ]] && { _zkey=${${_p:A}:t}; break; }
-done
-if [[ -z $_zkey && -d ${HOMEBREW_PREFIX:-/nonexistent}/share/zsh/site-functions ]]; then
+if [[ -d ${HOMEBREW_PREFIX:-/nonexistent}/share/zsh/site-functions ]]; then
   zmodload -F zsh/stat b:zstat 2>/dev/null &&
     zstat -A _zm +mtime -- "$HOMEBREW_PREFIX/share/zsh/site-functions" &&
     _zkey="brew-${_zm[1]}"
@@ -43,11 +34,11 @@ else
   # serve a dump that can never go stale in a way we would notice.
   compinit -d "$_zcache/zcompdump"
 fi
-unset _zkey _zdump _zm _p
+unset _zkey _zdump _zm
 
 # ── Cached tool inits ────────────────────────────────────────────────────────
 # `<tool> init zsh` output is static (verified identical across runs) but each
-# fork cost 23-29ms. Cache it, keyed on the binary's store path so a version
+# fork cost 23-29ms. Cache it, keyed on the binary's Cellar path so a version
 # bump regenerates on its own and there is nothing to invalidate by hand.
 _zsh_cached_init() {  # $1 = binary (also cache name); "$@" = command to capture
   local bin=${commands[$1]}
@@ -75,12 +66,11 @@ if [[ -t 0 && -t 1 ]]; then
   _zsh_cached_init atuin init zsh --disable-up-arrow
 fi
 
-# Plugins: autosuggestions then syntax-highlighting (must be last). Paths come
-# from $_NIX_ZSH_* on Linux (shared.nix), else Homebrew; guarded so re-sourcing
-# won't re-wrap widgets.
+# Plugins: autosuggestions then syntax-highlighting (must be last); guarded so
+# re-sourcing won't re-wrap widgets.
 if [[ -t 0 && -t 1 ]]; then
-  _zas="${_NIX_ZSH_AUTOSUGGESTIONS:-${HOMEBREW_PREFIX:-}/share/zsh-autosuggestions/zsh-autosuggestions.zsh}"
-  _zsh_hl="${_NIX_ZSH_SYNTAX_HIGHLIGHTING:-${HOMEBREW_PREFIX:-}/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh}"
+  _zas="${HOMEBREW_PREFIX:-}/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
+  _zsh_hl="${HOMEBREW_PREFIX:-}/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
   (( ${+functions[_zsh_autosuggest_start]} )) || { [[ -r $_zas ]] && source "$_zas"; }
   [[ -n "${ZSH_HIGHLIGHT_VERSION:-}" ]] || { [[ -r $_zsh_hl ]] && source "$_zsh_hl"; }
   unset _zas _zsh_hl

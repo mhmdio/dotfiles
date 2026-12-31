@@ -68,10 +68,7 @@ local function superfile_pick()
   vim.cmd.startinsert()
 end
 
--- lua/ ships to every profile (home/dotfiles/core.nix), but superfile is a
--- macOS Homebrew formula — nixpkgs is on 1.3.3 and no Linux profile installs
--- it. Map only where the binary exists, rather than hand Linux a key that
--- fails with "spf: command not found".
+-- Map only where superfile is installed.
 if vim.fn.executable("spf") == 1 then
   vim.keymap.set("n", "<leader>_", superfile_pick, { desc = "superfile (pick a file)" })
 end

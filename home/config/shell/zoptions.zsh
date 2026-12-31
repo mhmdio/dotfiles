@@ -40,8 +40,8 @@ bindkey "^[[C" forward-char
 bindkey "^[[D" backward-char
 
 # No CHASE_LINKS: it resolves symlinks on cd, and every ~/.config/* here is a
-# symlink — `cd ~/.config/nvim/lua` would land in the dotfiles checkout (on
-# Linux, a read-only /nix/store/…-hm_* path) and show that in the prompt.
+# symlink — `cd ~/.config/nvim/lua` would land in the dotfiles checkout and show
+# that in the prompt.
 
 # Do not autocomplete hidden files unless explicitly starting with dot
 zstyle ':completion:*' match-hidden-files off

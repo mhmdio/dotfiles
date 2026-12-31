@@ -38,9 +38,7 @@ export FZF_CTRL_R_OPTS="
 # ── Shell integration: completion + key-bindings (bash & zsh) ─────────────────
 if command -v fzf &>/dev/null; then
   _fzf_shell_dir=""
-  if [[ -n "${_NIX_FZF_SHELL_DIR:-}" && -d "$_NIX_FZF_SHELL_DIR" ]]; then
-    _fzf_shell_dir="$_NIX_FZF_SHELL_DIR"          # nix: ${pkgs.fzf}/share/fzf
-  elif [[ -d /opt/homebrew/opt/fzf/shell ]]; then
+  if [[ -d /opt/homebrew/opt/fzf/shell ]]; then
     _fzf_shell_dir="/opt/homebrew/opt/fzf/shell"
   elif [[ -d /usr/share/fzf ]]; then
     _fzf_shell_dir="/usr/share/fzf"
@@ -64,7 +62,7 @@ if [[ -t 0 && -t 1 ]]; then
   # Guard the source against double-loading (re-wraps the completion widget);
   # the zstyles below are idempotent so they're safe to re-apply.
   (( ${+functions[fzf-tab-complete]} )) || \
-    source "${_NIX_FZF_TAB:-/opt/homebrew/opt/fzf-tab/share/fzf-tab/fzf-tab.zsh}"
+    source /opt/homebrew/opt/fzf-tab/share/fzf-tab/fzf-tab.zsh
 
   zstyle ':completion:*' menu no                       # required: let fzf-tab handle the menu
   zstyle ':completion:*:descriptions' format '[%d]'    # group headers fzf-tab can switch between

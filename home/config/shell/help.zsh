@@ -41,7 +41,6 @@ search & text|choose|choose|cut / awk|echo a b c | choose 1
 search & text|fzf|fzf|fuzzy picker|nvim "$(fzf)"
 search & text|ast-grep|ast-grep|grep for code|ast-grep -p 'console.log($A)'
 git|lg|lazygit|git CLI|lg
-git|lwt|lazyworktree|git worktree add|lwt
 git|delta|delta|git diff|git diff
 system & monitor|btop|btop|top / htop|btop
 system & monitor|viddy|viddy|watch|viddy -n2 date
@@ -65,17 +64,14 @@ shell & docs|atuin|atuin|Ctrl+R history|press Ctrl-R · atuin stats
 shell & docs|tldr|tldr|man|tldr tar
 shell & docs|glow|glow|less for .md|glow README.md
 shell & docs|pandoc|pandoc|doc converter|pandoc in.md -o out.pdf
-shell & docs|,|,|run any nix pkg|, cowsay hi
 shell & docs|gum|gum|shell-script UI|gum choose a b c
 shell & docs|pwgen|pwgen|password gen|pwgen -s 20 1
 shell & docs|cc|claude|AI pair CLI|cc
 shell & docs|ccx|claude|AI pair CLI, no permission checks|ccx
 shell & docs|cx|codex|AI pair CLI|cx
 shell & docs|cxr|codex|review this branch before a PR|cxr
-tui apps|hn|hackernews_tui|Hacker News|hn
 tui apps|bagels|bagels|expense tracker|bagels
 tui apps|harlequin|harlequin|psql / DB GUI|harlequin file.db
-tui apps|cloudlens|cloudlens|aws / gcloud UI|cloudlens
 media|yt-dlp|yt-dlp|youtube-dl|yt-dlp -f mp4 <url>
 DATA
 }

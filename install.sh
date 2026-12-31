@@ -9,7 +9,6 @@
 # Configs are symlinked straight into this checkout, so an edit in the repo is
 # live immediately; there is no apply step. Anything already sitting at a
 # target that is not our symlink is moved aside to <name>.backup first.
-# Linux keeps home-manager: `make linux` / `nix run .#linux`.
 #
 # Kept bash 3.2-compatible (macOS system bash): no assoc arrays, no mapfile.
 # ============================================================================
@@ -33,7 +32,7 @@ ok()   { printf '  %s✓%s %s\n' "$GREEN" "$R" "$1"; }
 warn() { printf '  %s!%s %s\n' "$YELLOW" "$R" "$1"; }
 die()  { printf '\n  %s✗ %s%s\n' "$RED" "$1" "$R" >&2; exit 1; }
 
-[ "$(uname -s)" = Darwin ] || die "install.sh is macOS-only — Linux uses home-manager (make linux)"
+[ "$(uname -s)" = Darwin ] || die "install.sh is macOS-only"
 
 # A literal ~ in the replacement would be tilde-expanded straight back to $HOME.
 tilde() { local t='~'; printf '%s' "${1/#$HOME/$t}"; }
@@ -128,9 +127,11 @@ put "$CFG/lazygit/config.yml" "$XDG/lazygit/config.yml"
 put "$CFG/zed/settings.json" "$XDG/zed/settings.json"
 put "$CFG/zed/keymap.json" "$XDG/zed/keymap.json"
 
-# gh-dash can't follow the terminal's light/dark palette, so it gets one file
-# per flavour (base config + theme block); `ghd` in aliases.zsh picks at launch
-# and a bare `gh dash` gets mocha. See home/dotfiles/core.nix for the long why.
+# gh-dash can't follow the terminal's light/dark palette: it flattens every
+# configured colour, ANSI indices included, to one fixed RGB used for both
+# appearances (dlvhdr/gh-dash#770). So it gets one file per flavour (base config
+# + theme block); `ghd` in aliases.zsh picks at launch and a bare `gh dash` gets
+# mocha.
 for flavour in mocha latte; do
   out="$XDG/gh-dash/config-$flavour.yml"
   mkdir -p "$XDG/gh-dash"

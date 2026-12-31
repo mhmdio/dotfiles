@@ -1,5 +1,5 @@
 # ~/.zshenv on macOS (symlinked by install.sh) — read by EVERY zsh, scripts and
-# editor tasks included, so it only sets environment. Linux gets home-manager's.
+# editor tasks included, so it only sets environment.
 export DIRENV_LOG_FORMAT="" # quiet direnv's per-load status lines
 
 export XDG_CONFIG_HOME="$HOME/.config"

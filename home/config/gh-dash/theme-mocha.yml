@@ -1,5 +1,5 @@
-# Catppuccin Mocha for gh-dash. Appended to config.yml at build time — see
-# home/dotfiles/core.nix. Keep the key set identical to theme-latte.yml.
+# Catppuccin Mocha for gh-dash. Appended to config.yml by install.sh, which
+# says why. Keep the key set identical to theme-latte.yml.
 #
 # `inverted` is drawn ON `background.selected` (the footer bar and the view
 # switcher), and `border.faint` is a fill as well as a separator — so those

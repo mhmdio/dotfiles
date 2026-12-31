@@ -1,4 +1,4 @@
-# Everything this Mac installs. Homebrew replaced nix-darwin + home-manager.
+# Everything this Mac installs.
 #
 #   brew bundle                 install anything missing (never upgrades by itself)
 #   brew bundle check           is the machine missing anything declared here?

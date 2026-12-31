@@ -30,7 +30,7 @@ Type "clear"
 Enter
 Sleep 400ms
 
-Type "bat --style=numbers,header --paging=never flake.nix"
+Type "bat --style=numbers,header --paging=never Brewfile"
 Enter
 Sleep 2.5s
 Type "clear"
@@ -52,7 +52,7 @@ Enter
 Sleep 400ms
 
 # nvim — editor (Catppuccin theme + statusline)
-Type "nvim flake.nix"
+Type "nvim Brewfile"
 Enter
 Sleep 2.5s
 Down@80ms 14

@@ -7,7 +7,6 @@ export XDG_STATE_HOME="$HOME/.local/state"
 # PATH order (~/.local/bin, Homebrew, …) is owned by path.zsh.
 # Obsidian ships its CLI inside the .app bundle.
 [[ "$OSTYPE" == darwin* ]] && export PATH="$PATH:/Applications/Obsidian.app/Contents/MacOS"
-# zsh history (HISTFILE/HISTSIZE/SAVEHIST): home/zsh/zshrc on the Mac,
-# programs.zsh.history in home/shared.nix on Linux
+# zsh history (HISTFILE/HISTSIZE/SAVEHIST): home/zsh/zshrc
 
 # fzf env vars (FZF_*) + integration live in ~/.config/shell/fzf.zsh
