@@ -110,6 +110,11 @@ link "$CFG/tinycast" "$XDG/tinycast"
 # ardia: settings and shortcuts; Ardia reads this file and never writes it.
 link "$CFG/ardia/config.json" "$XDG/ardia/config.json"
 
+# One instructions file for every coding agent.
+link "$CFG/agents/AGENTS.md" "$HOME/.claude/CLAUDE.md"
+link "$CFG/agents/AGENTS.md" "$HOME/.codex/AGENTS.md"
+link "$CFG/agents/AGENTS.md" "$HOME/.copilot/copilot-instructions.md"
+
 # rex: only init.lua, so cloned plugins stay out of the repo.
 link "$CFG/rex/init.lua" "$XDG/rex/init.lua"
 
