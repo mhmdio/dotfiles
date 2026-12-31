@@ -16,6 +16,20 @@ A repo's own AGENTS.md or CLAUDE.md wins over this file.
 - Never force-push or merge a PR unless I ask.
 - Claude: before opening a PR, commit, then run `cxr` (where it's missing, `codex review --base origin/main`). Fix real problems and tell me what you skipped.
 
+## Browser (Ardia)
+
+On my Mac, use the `ardia` CLI for web pages, above all when they need my logins. Don't browse with Playwright, Chrome or another browser unless I ask; a repo's own browser tests are fine. Guide: `ardia --skill`.
+
+Keep your tabs in one group named after the task, so I can follow them:
+
+- Start: `ardia groups create --url <url> --name "<ticket or task>" --icon 🤖 --unpinned --json`. Keep the group id and tab id it returns.
+- Work in that tab: `ardia browse tab <tab-id>`, then `ardia browse ...`.
+- More tabs: `ardia tabs open <url> --group <group-id>`. Tabs opened with `ardia browse open` or a script land in the group I'm using, so move them: `ardia tabs move <tab-id> --group <group-id>`.
+- Never rename, move or close my groups and tabs. Use ids, not names.
+- When done: `ardia groups close <group-id>`, unless I should look at the result.
+
+Reading a page with `ardia browse read <url>` needs no group.
+
 ## Cloud sandboxes (Boat)
 
 Already inside a Boat sandbox (`/home/user/.ascii` exists)? Skip this section and run everything here.
