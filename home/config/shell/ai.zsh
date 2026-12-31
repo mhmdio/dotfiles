@@ -3,6 +3,7 @@
 #
 #   cc             run Claude Code right here, in its default permission mode (auto)
 #   ccx / cx       run Claude Code / Codex right here, permission checks off
+#   cxr [base]     Codex reviews this branch (base: origin/main)
 #   ai-update      update the installed AI CLIs
 #
 # Worktrees used to live here (`ai <name>` created one and launched a CLI in it).
@@ -21,6 +22,12 @@
 alias cc='claude'
 alias ccx='claude --dangerously-skip-permissions'
 alias cx='codex --yolo'
+
+# Second opinion before a PR. Codex reads the code but can't change it.
+cxr() {
+  git fetch -q origin || return
+  codex review --base "${1:-origin/main}" --effort high
+}
 
 # ── updates ──────────────────────────────────────────────────────────────────
 # Upgrade one tool via its own updater. Skips when the binary is missing.

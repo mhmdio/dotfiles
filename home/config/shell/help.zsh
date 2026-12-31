@@ -71,6 +71,7 @@ shell & docs|pwgen|pwgen|password gen|pwgen -s 20 1
 shell & docs|cc|claude|AI pair CLI|cc
 shell & docs|ccx|claude|AI pair CLI, no permission checks|ccx
 shell & docs|cx|codex|AI pair CLI|cx
+shell & docs|cxr|codex|review this branch before a PR|cxr
 tui apps|hn|hackernews_tui|Hacker News|hn
 tui apps|bagels|bagels|expense tracker|bagels
 tui apps|harlequin|harlequin|psql / DB GUI|harlequin file.db
