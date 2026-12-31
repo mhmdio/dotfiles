@@ -29,6 +29,10 @@
   email = my.almusaddar@gmail.com
 [rebase]
   autoStash = true
+[fetch]
+  prune = true
+[rerere]
+  enabled = true
 
 # delta: syntax-highlighted diffs, drawn ENTIRELY from the terminal's 16 ANSI
 # colors, so they are Catppuccin in whichever flavour the terminal is — the same
