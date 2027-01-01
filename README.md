@@ -256,6 +256,7 @@ is the full list.
 | [lazygit](https://github.com/jesseduffield/lazygit) | git TUI |
 | [delta](https://github.com/dandavison/delta) | syntax-highlighting diff pager (`git ds` for side by side) |
 | [diffnav](https://github.com/dlvhdr/diffnav) | delta with a file tree — `dw` shows a branch's changes live, `dw -t` in a new Rex tab |
+| [ltui](https://github.com/runpantheon/ltui) | Linear TUI (`tk`); `w` opens the ticket with `work`; asks for an API key on first run |
 
 **dev runtimes / build**
 

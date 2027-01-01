@@ -1,0 +1,12 @@
+{
+  "scripts": [
+    {
+      "name": "Work on ticket",
+      "description": "open the ticket's worktree and Rex tabs",
+      "key": "w",
+      "path": "/bin/zsh",
+      "args": ["-c", "source ~/.config/shell/functions.zsh; work \"$1\"", "work", "{{issue.branchName}}"],
+      "message": "Opening {{issue.identifier}} in Rex"
+    }
+  ]
+}

@@ -34,6 +34,8 @@ brew "difftastic" # syntax-aware diffs (`difft`)
 brew "lazygit"
 brew "gh" # + `gh extension install dlvhdr/gh-dash` (install.sh does it)
 brew "worktrunk"
+# TUI for Linear. `brew upgrade` skips it: uv tool upgrade ltui-linear
+uv "ltui-linear", source: "git+https://github.com/runpantheon/ltui#subdirectory=ltui"
 
 # ── editor (LazyVim) ────────────────────────────────────────────────────────
 # C compiler for treesitter parsers comes from the Xcode Command Line Tools.

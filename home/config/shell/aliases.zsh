@@ -32,6 +32,7 @@ alias ....='cd ../../..'
 alias top='btop'
 alias d='docker'
 alias lg='lazygit'
+alias tk='ltui' # tickets
 alias wk='work' # functions.zsh
 # GitHub PR/issue dashboard TUI (gh extension, from install.sh). Not an alias
 # because gh-dash can't switch flavour by itself: a configured colour is one
