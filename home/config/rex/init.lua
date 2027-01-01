@@ -16,6 +16,10 @@ if not ok then
   rex.log("warn", "rex-navigator not loaded: " .. tostring(err))
 end
 
+-- ⌃⌥↑/↓ walk the tabs, in sidebar order.
+rex.bind("ctrl+alt+up", "client.tab.previous")
+rex.bind("ctrl+alt+down", "client.tab.next")
+
 -- ⌘R: arrows resize the focused pane, ⇧ for bigger steps, = balances, Enter leaves.
 rex.mode("resize", { exclusive = true })
 rex.bind("cmd+r", "client.mode.enter", { name = "resize" })

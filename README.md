@@ -443,6 +443,7 @@ Config: `home/config/rex/init.lua` — check edits with `rex config check`, appl
 |---|---|
 | `Ctrl-h/j/k/l` | move across Neovim splits and Rex panes (`rex-navigator`; takes over `Ctrl-l` clear-screen in shells) |
 | `⌘U` | pick a URL from the pane (`rex-fzf-url`, cloned by hand into `~/.config/rex/plugins`) |
+| `⌃⌥↑` / `⌃⌥↓` | previous / next Rex tab |
 | `⌘R` | resize mode: arrows resize the pane, `⇧` for bigger steps, `=` balances, `Enter` leaves (replaces Rex's default Refresh Sessions) |
 
 ### Neovim — leader `Space`
