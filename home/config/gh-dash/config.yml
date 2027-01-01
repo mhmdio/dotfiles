@@ -84,7 +84,7 @@ defaults:
 keybindings: {}
 repoPaths: {}
 pager:
-    diff: ""
+    diff: delta
 confirmQuit: false
 showAuthorIcons: true
 smartFilteringAtLaunch: true

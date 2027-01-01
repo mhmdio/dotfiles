@@ -160,6 +160,7 @@ version: '1'
 git_protocol: https
 editor: nvim
 prompt: enabled
+pager: delta
 prefer_editor_prompt: disabled
 aliases:
   co: pr checkout
