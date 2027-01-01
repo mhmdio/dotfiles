@@ -30,6 +30,7 @@ help() {
     plain[block]+=$'\n'"${(r:9:)name} ← ${(r:17:)replaces}${replaces:17} $example"
     (( ++heights[block] ))
   done <<'DATA'
+workflow|wk|rex|git worktree|wk <branch> · wk abc-12 (again)
 files & nav|eza|eza|ls|eza -l --icons --git
 files & nav|bat|bat|cat / less|bat README.md
 files & nav|fd|fd|find|fd ".zsh$"

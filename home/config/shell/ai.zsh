@@ -7,8 +7,7 @@
 #   ai-update      update the installed AI CLIs
 #
 # Worktrees used to live here (`ai <name>` created one and launched a CLI in it).
-# Plain `git worktree add` covers it, so the wrapper is gone rather than kept as
-# a second, diverging convention.
+# `work <branch>` (functions.zsh) does that now.
 #
 # ─── Tools ───────────────────────────────────────────────────────────────────
 # Claude Code .. https://code.claude.com/docs/en/cli-reference

@@ -106,6 +106,35 @@ class Workflows(unittest.TestCase):
         self.assertTrue((linked / ".git").is_file())
         return linked
 
+    def work_tree(self, branch, cwd=None, expected=0):
+        code = 'source "$1"; _work_tree "$2" "$3" && print -rl -- $reply'
+        result = self.run_command(
+            [self.bin / "zsh", "-fc", code, "zsh", ROOT / "home/config/shell/functions.zsh",
+             branch, cwd or self.repo], expected=expected)
+        return result.stdout.splitlines()[-2:] if expected == 0 else result.stderr
+
+    def test_work_makes_and_reopens_a_ticket_worktree(self):
+        self.write(self.upstream, "config.txt", "newer\n")
+        self.commit(self.upstream)
+        path = self.home / "Developer/worktrees" / self.repo.name / "abc-12"
+        want = ["abc-12", str(path)]
+        self.assertEqual(self.work_tree("me/abc-12-fix-it"), want)
+        self.assertEqual(self.git(path, "branch", "--show-current"), "me/abc-12-fix-it")
+        self.assertEqual((path / "config.txt").read_text(), "newer\n")
+        self.assertEqual(self.git(path, "for-each-ref", "--format=%(upstream)", "refs/heads/me"), "")
+        for again in ("abc-12", "me/abc-12-fix-it"):
+            self.assertEqual(self.work_tree(again, cwd=path), want)
+        self.assertIn("is on 'me/abc-12-fix-it'", self.work_tree("me/abc-12-other", expected=1))
+
+    def test_work_checks_out_an_existing_remote_branch(self):
+        self.git(self.upstream, "branch", "me/fix-typo")
+        name, path = self.work_tree("me/fix-typo")
+        self.assertEqual(name, "fix-typo")
+        self.assertEqual(self.git(path, "rev-parse", "--abbrev-ref", "@{u}"), "origin/me/fix-typo")
+
+    def test_work_refuses_a_bad_branch_name(self):
+        self.assertIn("not a folder or a branch name", self.work_tree("-bad", expected=1))
+
     def test_bootstrap_preserves_untracked_collision(self):
         local = self.write(self.repo, "new-config.txt", "local work\n")
         self.write(self.upstream, "new-config.txt", "upstream\n")

@@ -78,7 +78,14 @@ lip() {
 
 # AI coding tools — `cc`/`ccx`/`cx` and `ai-update` — live in ~/.config/shell/ai.zsh
 
-# Open (or reuse) the work session in Rex: code, shell, git and ai tabs.
+# Open (or reuse) the work session in Rex: code, git (lazygit beside a live
+# diff), worker (Claude) and reviewer (Codex) tabs.
+#   work            WORK_DIR, in the WORK_SESSION session
+#   work <dir>      another folder
+#   work <branch>   its worktree, made from the remote's default branch if new, in
+#                   a session named after the ticket: you/abc-12-fix-it -> abc-12,
+#                   so `work abc-12` opens it again. Both agents get the ticket
+#                   id, their role and how to reach each other, then stand by
 work() {
   emulate -L zsh
   # Machine-specific WORK_SESSION and WORK_DIR live outside this repo.
@@ -88,6 +95,10 @@ work() {
   local name=${WORK_SESSION:-work}
   local dir=${1:-${WORK_DIR:-$PWD}}
   (( ${+commands[rex]} )) || { print -u2 "work: run this inside a Rex terminal"; return 1; }
+  if [[ -n $1 && ! -d $1 && $1 != [/.]* ]]; then
+    _work_tree "$1" "${WORK_DIR:-$PWD}" || return 1
+    name=$reply[1] dir=$reply[2]
+  fi
   [[ -d $dir ]] || { print -u2 "work: no such directory: $dir"; return 1; }
 
   local session
@@ -100,16 +111,69 @@ work() {
     block=$(jq -r '.initial_windows[0].block_ids[0]' <<<"$out")
     rex send -s "$session" -b "$block" 'nvim .' && rex send-key -s "$session" -b "$block" enter
 
+    local worker=claude reviewer='codex --approve-for-me'
+    if [[ $name =~ '^[A-Za-z]+-[0-9]+$' ]]; then
+      local id=${(U)name}
+      worker+=" ${(qq)$(_work_prompt $id worker Codex reviewer 'You make the changes.')}"
+      reviewer+=" ${(qq)$(_work_prompt $id reviewer Claude worker 'You review and never edit files.')}"
+    fi
+
+    # --approve-for-me is Codex's auto mode; Claude's is the default in its settings.
     # Commands are typed into a shell so direnv loads and quitting keeps the tab.
-    for tab cmd in shell '' git lazygit ai claude; do
+    for tab cmd in git lazygit worker "$worker" reviewer "$reviewer"; do
       out=$(rex window new -s "$session" -c "$dir" --focus=false --json "$tab") || return 1
       block=$(jq -r '.block_ids[0]' <<<"$out")
-      [[ -n $cmd ]] && rex send -s "$session" -b "$block" "$cmd" && rex send-key -s "$session" -b "$block" enter
+      if [[ $tab == git ]]; then
+        out=$(rex split -s "$session" -b "$block" -c "$dir" --focus=false --json) || return 1
+        out=$(jq -r '.block_ids[0]' <<<"$out")
+        rex send -s "$session" -b "$out" dw && rex send-key -s "$session" -b "$out" enter
+      fi
+      rex send -s "$session" -b "$block" "$cmd" && rex send-key -s "$session" -b "$block" enter
     done
   fi
 
   rex do session.select session_id="$session" >/dev/null 2>&1 ||
     print "work: session '$name' is ready; switch to it in Rex"
+}
+
+# First prompt for an agent in `work`: ID ROLE OTHER-AGENT OTHER-TAB DUTY.
+# Keep it short: a terminal cuts a line typed before the shell is up at 1024 bytes.
+_work_prompt() {
+  print -r -- "$1: you are the $2. $5 $3 is the $4, in the Rex tab \"$4\" of this session." \
+    "See its screen with: rex capture -w $4 --trim." \
+    "Message it only when I ask: rex send -w $4 TEXT, then rex send-key -w $4 enter." \
+    "I will give you the details, so do not look the ticket up." \
+    "For now stand by: run nothing, say you are ready and wait for me."
+}
+
+# Find or make BRANCH's worktree of the repo at DIR; sets reply=(short-name path).
+_work_tree() {
+  emulate -L zsh
+  setopt extended_glob
+  local branch=$1 repo=$2 name=${1:t} root dir base
+  local -a match mbegin mend
+  [[ ${(L)name} == (#b)([a-z]##-[0-9]##)(-*|) ]] && name=$match[1]
+  # The first worktree listed is the main checkout, even from inside another one.
+  root=$(git -C "$repo" worktree list --porcelain 2>/dev/null) || { print -u2 "work: not a git repo: $repo"; return 1; }
+  root=${${root%%$'\n'*}#worktree }
+  dir=$HOME/Developer/worktrees/${root:t}/$name
+
+  if [[ -d $dir ]]; then
+    local have=$(git -C "$dir" branch --show-current)
+    if [[ $branch != $name && $have != $branch ]]; then
+      print -u2 "work: $dir is on '$have', not '$branch'"; return 1
+    fi
+  else
+    git check-ref-format --branch "$branch" >/dev/null 2>&1 || { print -u2 "work: not a folder or a branch name: $branch"; return 1; }
+    git -C "$root" fetch -q origin || return 1
+    if git -C "$root" show-ref -q "refs/heads/$branch" "refs/remotes/origin/$branch"; then
+      git -C "$root" worktree add "$dir" "$branch" || return 1
+    else
+      base=$(git -C "$root" symbolic-ref --short refs/remotes/origin/HEAD) || return 1
+      git -C "$root" worktree add --no-track -b "$branch" "$dir" "$base" || return 1
+    fi
+  fi
+  reply=("$name" "$dir")
 }
 
 # Live diff of everything this branch changed (`git changes`), for a tab beside
