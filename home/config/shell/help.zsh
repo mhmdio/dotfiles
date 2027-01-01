@@ -17,16 +17,18 @@ help() {
   print -r -- "  ${dim}what each replaces · a one-liner to try · 'tldr <tool>' for more${rst}"
 
   # section | command (what you type) | binary to check | replaces | example
-  local cur="" section name check replaces example
+  local cur="" section name check replaces example block=0 rows=0
+  local -a cells plain heights # one entry per section; cells joined by newlines
   while IFS='|' read -r section name check replaces example; do
     [[ -z "$section" || "$section" == \#* ]] && continue
     command -v "$check" &>/dev/null || continue # only list what's installed
     if [[ "$section" != "$cur" ]]; then
-      cur="$section"
-      printf '\n  %s%s%s\n' "$hdr" "$section" "$rst"
+      cur="$section"; (( ++block ))
+      cells[block]="$hdr$section$rst" plain[block]="$section" heights[block]=2
     fi
-    printf '  %s%-9s%s %s← %-15s%s %s%s%s\n' \
-      "$tool" "$name" "$rst" "$arrow" "$replaces" "$rst" "$ex" "$example" "$rst"
+    cells[block]+=$'\n'"$tool${(r:9:)name}$rst $arrow← ${(r:17:)replaces}${replaces:17}$rst $ex$example$rst"
+    plain[block]+=$'\n'"${(r:9:)name} ← ${(r:17:)replaces}${replaces:17} $example"
+    (( ++heights[block] ))
   done <<'DATA'
 files & nav|eza|eza|ls|eza -l --icons --git
 files & nav|bat|bat|cat / less|bat README.md
@@ -42,7 +44,7 @@ search & text|fzf|fzf|fuzzy picker|nvim "$(fzf)"
 search & text|ast-grep|ast-grep|grep for code|ast-grep -p 'console.log($A)'
 git|lg|lazygit|git CLI|lg
 git|delta|delta|git diff|git diff · git ds (side by side)
-git|dw|diffnav|re-running git diff|dw · dw -t (new Rex tab)
+git|dw|diffnav|git diff, live|dw · dw -t (new Rex tab)
 system & monitor|btop|btop|top / htop|btop
 system & monitor|viddy|viddy|watch|viddy -n2 date
 system & monitor|lzd|lazydocker|docker ps/logs|lzd
@@ -75,4 +77,31 @@ tui apps|bagels|bagels|expense tracker|bagels
 tui apps|harlequin|harlequin|psql / DB GUI|harlequin file.db
 media|yt-dlp|yt-dlp|youtube-dl|yt-dlp -f mp4 <url>
 DATA
+
+  # As many columns as fit, filled top to bottom with whole sections.
+  local width=70 cols total=0 n
+  for n in $heights; do (( total += n )); done
+  (( cols = COLUMNS / width, cols = cols < 1 ? 1 : cols > 3 ? 3 : cols ))
+  local col=1 used=0 row line b
+  local -A grid gap
+  for (( b = 1; b <= block; b++ )); do
+    if (( col < cols && used && used + heights[b] / 2 > total / cols )); then
+      (( col++ )); used=0
+    fi
+    local -a lines=("${(@f)cells[b]}") bare=("${(@f)plain[b]}")
+    for (( n = 1; n <= $#lines; n++ )); do
+      (( row = used + n ))
+      grid[$row,$col]=$lines[n] gap[$row,$col]=${(m)#bare[n]}
+    done
+    (( used += heights[b], rows = used > rows ? used : rows ))
+  done
+  for (( row = 1; row < rows; row++ )); do
+    line="  "
+    for (( col = 1; col <= cols; col++ )); do
+      line+=$grid[$row,$col]
+      (( n = width - ${gap[$row,$col]:-0} ))
+      (( col < cols )) && line+=${(l:n:)}
+    done
+    print -r -- "$line"
+  done
 }
