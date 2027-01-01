@@ -35,6 +35,12 @@ Keep your tabs in one group named after the task, so I can follow them:
 
 Reading a page with `ardia browse read <url>` needs no group.
 
+## Secrets (OneCLI)
+
+OneCLI lets you call services such as GitHub without seeing the key. This applies inside Boat sandboxes too.
+Before you use it, tell me on its own line, starting with 🔑, which service and what for: `🔑 Reading a private GitHub repo through OneCLI`. Use the same 🔑 line for the result, or if OneCLI refuses.
+Never print, log or commit a token, or put one in a command's arguments.
+
 ## Cloud sandboxes (Boat)
 
 Already inside a Boat sandbox (`/home/user/.ascii` exists)? Skip this section and run everything here.
