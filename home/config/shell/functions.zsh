@@ -112,6 +112,54 @@ work() {
     print "work: session '$name' is ready; switch to it in Rex"
 }
 
+# Live diff of everything this branch changed (`git changes`), for a tab beside
+# the agents. Refreshes itself and follows light/dark; q quits, F1 lists the keys.
+#   dw [base]      here (base: the remote's default branch)
+#   dw -t [base]   in a new Rex tab
+dw() {
+  emulate -L zsh
+  local tab; [[ $1 == -t ]] && { tab=1; shift; }
+  local base=${1:-}
+  git rev-parse --is-inside-work-tree &>/dev/null || { print -u2 "dw: not in a git repo"; return 1; }
+  if [[ -n $base ]] && ! git rev-parse -q --verify "$base^{commit}" >/dev/null; then
+    print -u2 "dw: no such branch or commit: $base"; return 1
+  fi
+
+  if [[ -n $tab ]]; then
+    local out block
+    out=$(rex window new -c "$PWD" --json diff) || return 1
+    block=$(jq -r '.block_ids[0]' <<<"$out")
+    rex send -b "$block" "dw${base:+ ${(q)base}}" && rex send-key -b "$block" enter
+    return
+  fi
+
+  local view=--side-by-side; (( COLUMNS < 140 )) && view=--unified # s switches
+  local git_params=$GIT_CONFIG_PARAMETERS style opt
+  local -x DIFFNAV_THEME DIFFNAV_USE_USER_DELTA_THEME GIT_CONFIG_PARAMETERS
+  local read_style='defaults read -g AppleInterfaceStyle 2>/dev/null'
+
+  # diffnav has one theme for both appearances, so it's picked here, like ghd.
+  # When the Mac switches, the next refresh ends diffnav and the loop reopens it.
+  while true; do
+    style=$(eval $read_style)
+    DIFFNAV_THEME=catppuccin_mocha DIFFNAV_USE_USER_DELTA_THEME=0
+    GIT_CONFIG_PARAMETERS=$git_params
+    if [[ $OSTYPE == darwin* && $style != Dark ]]; then
+      # It darkens the diff colours of every theme, so in light mode delta's own
+      # config draws the diff instead, with GitHub's light colours on top.
+      DIFFNAV_THEME=catppuccin_latte DIFFNAV_USE_USER_DELTA_THEME=1
+      for opt in light=true syntax-theme=GitHub wrap-right-percent=1 hunk-header-style=omit \
+        'plus-style=syntax #e6ffec' 'plus-emph-style=syntax #abf2bc' \
+        'minus-style=syntax #ffebe9' 'minus-emph-style=syntax #ffc0bb'; do
+        GIT_CONFIG_PARAMETERS+="${GIT_CONFIG_PARAMETERS:+ }'delta.${opt%%=*}'='${opt#*=}'"
+      done
+    fi
+    diffnav $view --watch-interval 3s --watch-cmd \
+      "[ \"\$($read_style)\" = '$style' ] || kill \$PPID; git changes${base:+ ${(q)base}}"
+    [[ $(eval $read_style) == $style ]] && return
+  done
+}
+
 # hcloud with its token read from 1Password on each call, so none is kept on disk.
 hcloud() {
   local token

@@ -42,6 +42,7 @@ search & text|fzf|fzf|fuzzy picker|nvim "$(fzf)"
 search & text|ast-grep|ast-grep|grep for code|ast-grep -p 'console.log($A)'
 git|lg|lazygit|git CLI|lg
 git|delta|delta|git diff|git diff · git ds (side by side)
+git|dw|diffnav|re-running git diff|dw · dw -t (new Rex tab)
 system & monitor|btop|btop|top / htop|btop
 system & monitor|viddy|viddy|watch|viddy -n2 date
 system & monitor|lzd|lazydocker|docker ps/logs|lzd

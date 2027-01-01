@@ -18,6 +18,10 @@
   d = diff
   dv = difftool -t nvimdiff -y
   ds = -c delta.side-by-side=true diff
+  # Everything since this branch left the remote's default branch (or $1):
+  # commits, staged, unstaged and new files. A throwaway index lists the new
+  # files, so it never locks or changes the one an agent is using.
+  changes = "!f() { base=${1:-origin/HEAD}; base=$(git merge-base \"$base\" HEAD 2>/dev/null) || { [ -z \"$1\" ] && base=HEAD; } || { echo \"git changes: no common commit with $1\" >&2; return 1; }; tmp=$(mktemp) || return; cp \"$(git rev-parse --git-path index)\" \"$tmp\" && GIT_INDEX_FILE=$tmp git add -N . && GIT_INDEX_FILE=$tmp git diff \"$base\"; rc=$?; rm -f \"$tmp\"; return $rc; }; f"
   gl = config --global -l
 [init]
   defaultBranch = main

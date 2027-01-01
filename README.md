@@ -255,6 +255,7 @@ is the full list.
 | [gh-dash](https://github.com/dlvhdr/gh-dash) | PR/issue dashboard — `gh` extension, run `gh dash` (`ghd`) |
 | [lazygit](https://github.com/jesseduffield/lazygit) | git TUI |
 | [delta](https://github.com/dandavison/delta) | syntax-highlighting diff pager (`git ds` for side by side) |
+| [diffnav](https://github.com/dlvhdr/diffnav) | delta with a file tree — `dw` shows a branch's changes live, `dw -t` in a new Rex tab |
 
 **dev runtimes / build**
 

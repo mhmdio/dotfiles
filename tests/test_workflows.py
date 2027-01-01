@@ -175,6 +175,29 @@ class Workflows(unittest.TestCase):
         self.zsh('z() { builtin cd "$2"; }\neval \'cd query "$2"\' && [[ "$PWD" == "$2" ]]', target)
         self.zsh('eval cd && [[ "$PWD" == "$HOME" ]]')
 
+    def test_git_changes_covers_all_work_and_leaves_the_index_alone(self):
+        for tool in ("cp", "mktemp", "rm"):
+            (self.bin / tool).symlink_to(shutil.which(tool))
+        env = dict(self.env, GIT_CONFIG_GLOBAL=str(ROOT / "home/config/git/config"))
+        self.git(self.repo, "switch", "-q", "-c", "work")
+        self.write(self.repo, "committed.txt", "committed\n")
+        self.commit(self.repo)
+        self.write(self.repo, "staged.txt", "staged\n")
+        self.git(self.repo, "add", "staged.txt")
+        self.write(self.repo, "config.txt", "edited\n")
+        self.write(self.repo, "sub/new file.txt", "untracked\n")
+        index = (self.repo / ".git/index").read_bytes()
+
+        result = self.run_command(["git", "changes"], cwd=self.repo / "sub", env=env)
+        for line in ("+committed", "+staged", "+edited", "+untracked"):
+            self.assertIn(line, result.stdout)
+        self.assertEqual(index, (self.repo / ".git/index").read_bytes())
+        self.assertEqual([], list(self.root.glob("tmp.*")))
+
+        result = self.run_command(["git", "changes", "HEAD"], cwd=self.repo, env=env)
+        self.assertNotIn("+committed", result.stdout)
+        self.run_command(["git", "changes", "missing"], cwd=self.repo, env=env, expected=1)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

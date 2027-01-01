@@ -1,0 +1,6 @@
+# diffnav: `dw` (shell/functions.zsh) sets the theme, view and delta colours.
+ui:
+  # Both bars are drawn dark in every theme, light ones included.
+  hideHeader: true
+  hideFooter: true
+  fileTreeWidth: 32

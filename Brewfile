@@ -29,6 +29,7 @@ brew "superfile" # `spf` — TUI file manager
 brew "git"
 brew "git-lfs"
 brew "git-delta" # diff pager
+brew "diffnav" # delta with a file tree and live refresh (`dw`)
 brew "difftastic" # syntax-aware diffs (`difft`)
 brew "lazygit"
 brew "gh" # + `gh extension install dlvhdr/gh-dash` (install.sh does it)

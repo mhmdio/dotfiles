@@ -94,6 +94,7 @@ done
 # ── configs ─────────────────────────────────────────────────────────────────
 step "configs"
 link "$CFG/git" "$XDG/git"
+link "$CFG/diffnav/config.yml" "$XDG/diffnav/config.yml"
 link "$CFG/terraform/terraformrc" "$XDG/terraform/terraformrc"
 link "$CFG/starship.toml" "$XDG/starship.toml"
 link "$CFG/fzf/fzfrc" "$XDG/fzf/fzfrc"
