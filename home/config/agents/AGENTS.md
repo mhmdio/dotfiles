@@ -37,8 +37,9 @@ Reading a page with `ardia browse read <url>` needs no group.
 
 ## Secrets (OneCLI)
 
-OneCLI lets you call services such as GitHub without seeing the key. This applies inside Boat sandboxes too.
-Before you use it, tell me on its own line, starting with 🔑, which service and what for: `🔑 Reading a private GitHub repo through OneCLI`. Use the same 🔑 line for the result, or if OneCLI refuses.
+OneCLI lets you call services such as Linear without seeing the key. This applies inside Boat sandboxes too.
+For GitHub, use `git` and `gh` as they are; they need no 🔑 line.
+Before you use it, tell me on its own line, starting with 🔑, which service and what for: `🔑 Reading a Linear ticket through OneCLI`. Use the same 🔑 line for the result, or if OneCLI refuses.
 Never print, log or commit a token, or put one in a command's arguments.
 
 ## Cloud sandboxes (Boat)
@@ -52,7 +53,8 @@ Docs: https://docs.boat.dev/llms.txt. Prices and limits: run `boat limits`; neve
 
 - Create: `id=$(boat new --json | jq -r 'select(.event=="ready") | .id')`
 - One-shot job: `boat run --push . -- npm test` (new sandbox, run, cost, delete; exits with the test exit code)
-- Untrusted code: add `--environment untrusted` to `boat new` or `boat run`. The default environment puts the user's GitHub, Claude and Codex logins in the sandbox; this one has none. Never push secrets into it.
+- Logins: add `--environment SCH` for work repos or `--environment Personal` for my own, to `boat new` or `boat run`. Each has my GitHub, Claude and Codex logins. Never mix the two.
+- Untrusted code: use the default environment, `Untrusted`. It has none of my logins. Never push secrets into it.
 - Run: `boat exec "$id" --cwd my-app "npm test"` (30 s timeout; `--timeout 0` = no limit)
 - Server: `boat exec "$id" --detach "npm run dev"`, then `boat exec "$id" --status <pid>`
 - Copy files: `boat push "$id" ./my-app` (git-tracked files, to /home/user/my-app) or clone the repo inside the sandbox
