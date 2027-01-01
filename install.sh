@@ -166,7 +166,7 @@ aliases:
 EOF
   ok "$(tilde "$gh_cfg")"
 fi
-if gh extension list 2>/dev/null | grep -q 'gh dash'; then
+if grep -q 'gh dash' < <(gh extension list 2>/dev/null); then
   ok "gh-dash extension"
 else
   if gh extension install dlvhdr/gh-dash >/dev/null 2>&1; then
