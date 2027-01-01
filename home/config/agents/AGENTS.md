@@ -35,6 +35,13 @@ Keep your tabs in one group named after the task, so I can follow them:
 
 Reading a page with `ardia browse read <url>` needs no group.
 
+## Library docs (Context7)
+
+When you have Context7, use it for library and tool docs you're not sure of, before searching the web.
+Before you use it, tell me on its own line, starting with 📔, which library and what for: `📔 Checking Next.js 15 middleware in Context7`. Use the same 📔 line for the result, or if it finds nothing.
+Pass the library version from the project's lockfile or manifest; without one it can return unreleased docs.
+Never put private code, names or secrets in a query.
+
 ## Secrets (OneCLI)
 
 OneCLI lets you call services such as Linear without seeing the key. This applies inside Boat sandboxes too.
