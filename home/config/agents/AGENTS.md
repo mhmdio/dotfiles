@@ -9,6 +9,11 @@ A repo's own AGENTS.md or CLAUDE.md wins over this file.
 - Comment only what the code can't say: one line, the why.
 - Say what you tested, what failed and what you didn't test.
 
+## Replies
+
+- Use bullet points when there is more than one thing to say: progress updates, plans, findings and summaries. One point per bullet, not a paragraph that packs them together.
+- A single point stays one plain sentence.
+
 ## Git
 
 - Commit or push only when I ask, and only after testing.
@@ -36,6 +41,7 @@ Already inside a Boat sandbox (`/home/user/.ascii` exists)? Skip this section an
 
 Use a Boat sandbox for builds, tests, untrusted code, Docker, and long jobs. Never run them on this computer.
 Exception: projects that need macOS or Xcode (Swift/SwiftUI/AppKit apps) build and test locally.
+Before you use one, tell me on its own line, starting with ⛵, what you will do there: `⛵ Running the tests in a Boat sandbox`. Use the same ⛵ line for the result.
 Docs: https://docs.boat.dev/llms.txt. Prices and limits: run `boat limits`; never quote prices from memory.
 
 - Create: `id=$(boat new --json | jq -r 'select(.event=="ready") | .id')`
