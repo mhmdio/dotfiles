@@ -113,7 +113,8 @@ work() {
 }
 
 # Live diff of everything this branch changed (`git changes`), for a tab beside
-# the agents. Refreshes itself and follows light/dark; q quits, F1 lists the keys.
+# the agents. Refreshes itself; q quits, F1 lists the keys.
+# Restart it after the Mac switches between light and dark.
 #   dw [base]      here (base: the remote's default branch)
 #   dw -t [base]   in a new Rex tab
 dw() {
@@ -133,31 +134,22 @@ dw() {
     return
   fi
 
+  # diffnav has one theme for both appearances, so pick it at launch, like ghd.
+  local opt git_params=$GIT_CONFIG_PARAMETERS
+  local -x DIFFNAV_THEME=catppuccin_mocha DIFFNAV_USE_USER_DELTA_THEME=0
+  local -x GIT_CONFIG_PARAMETERS=$git_params
+  if [[ $OSTYPE == darwin* ]] && [[ $(defaults read -g AppleInterfaceStyle 2>/dev/null) != Dark ]]; then
+    # It darkens the diff colours of every theme, so in light mode delta's own
+    # config draws the diff instead, with GitHub's light colours on top.
+    DIFFNAV_THEME=catppuccin_latte DIFFNAV_USE_USER_DELTA_THEME=1
+    for opt in light=true syntax-theme=GitHub wrap-right-percent=1 hunk-header-style=omit \
+      'plus-style=syntax #e6ffec' 'plus-emph-style=syntax #abf2bc' \
+      'minus-style=syntax #ffebe9' 'minus-emph-style=syntax #ffc0bb'; do
+      GIT_CONFIG_PARAMETERS+="${GIT_CONFIG_PARAMETERS:+ }'delta.${opt%%=*}'='${opt#*=}'"
+    done
+  fi
   local view=--side-by-side; (( COLUMNS < 140 )) && view=--unified # s switches
-  local git_params=$GIT_CONFIG_PARAMETERS style opt
-  local -x DIFFNAV_THEME DIFFNAV_USE_USER_DELTA_THEME GIT_CONFIG_PARAMETERS
-  local read_style='defaults read -g AppleInterfaceStyle 2>/dev/null'
-
-  # diffnav has one theme for both appearances, so it's picked here, like ghd.
-  # When the Mac switches, the next refresh ends diffnav and the loop reopens it.
-  while true; do
-    style=$(eval $read_style)
-    DIFFNAV_THEME=catppuccin_mocha DIFFNAV_USE_USER_DELTA_THEME=0
-    GIT_CONFIG_PARAMETERS=$git_params
-    if [[ $OSTYPE == darwin* && $style != Dark ]]; then
-      # It darkens the diff colours of every theme, so in light mode delta's own
-      # config draws the diff instead, with GitHub's light colours on top.
-      DIFFNAV_THEME=catppuccin_latte DIFFNAV_USE_USER_DELTA_THEME=1
-      for opt in light=true syntax-theme=GitHub wrap-right-percent=1 hunk-header-style=omit \
-        'plus-style=syntax #e6ffec' 'plus-emph-style=syntax #abf2bc' \
-        'minus-style=syntax #ffebe9' 'minus-emph-style=syntax #ffc0bb'; do
-        GIT_CONFIG_PARAMETERS+="${GIT_CONFIG_PARAMETERS:+ }'delta.${opt%%=*}'='${opt#*=}'"
-      done
-    fi
-    diffnav $view --watch-interval 3s --watch-cmd \
-      "[ \"\$($read_style)\" = '$style' ] || kill \$PPID; git changes${base:+ ${(q)base}}"
-    [[ $(eval $read_style) == $style ]] && return
-  done
+  diffnav $view --watch-cmd "git changes${base:+ ${(q)base}}" --watch-interval 3s
 }
 
 # hcloud with its token read from 1Password on each call, so none is kept on disk.
