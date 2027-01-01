@@ -254,7 +254,7 @@ is the full list.
 | [gh](https://cli.github.com/) | GitHub CLI |
 | [gh-dash](https://github.com/dlvhdr/gh-dash) | PR/issue dashboard — `gh` extension, run `gh dash` (`ghd`) |
 | [lazygit](https://github.com/jesseduffield/lazygit) | git TUI |
-| [delta](https://github.com/dandavison/delta) | syntax-highlighting diff pager |
+| [delta](https://github.com/dandavison/delta) | syntax-highlighting diff pager (`git ds` for side by side) |
 
 **dev runtimes / build**
 
