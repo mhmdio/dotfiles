@@ -139,11 +139,12 @@ work() {
 }
 
 # First prompt for an agent in `work`: ID ROLE OTHER-AGENT OTHER-TAB DUTY.
+# The sleep keeps Codex from taking the Enter as part of a paste.
 # Keep it short: a terminal cuts a line typed before the shell is up at 1024 bytes.
 _work_prompt() {
   print -r -- "$1: you are the $2. $5 $3 is the $4, in the Rex tab \"$4\" of this session." \
     "See its screen with: rex capture -w $4 --trim." \
-    "Message it only when I ask: rex send -w $4 TEXT, then rex send-key -w $4 enter." \
+    "Message it only when I ask: rex send -w $4 TEXT; sleep 1; rex send-key -w $4 enter." \
     "I will give you the details, so do not look the ticket up." \
     "For now stand by: run nothing, say you are ready and wait for me."
 }
