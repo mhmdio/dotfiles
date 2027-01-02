@@ -1,0 +1,2 @@
+# Follows the terminal's colours, so it switches between light and dark by itself.
+theme = "terminal"

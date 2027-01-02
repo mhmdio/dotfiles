@@ -44,7 +44,8 @@ workflow|wk|rex|git worktree|wk <branch> · wk -d abc-12 (done)
 workflow|pr|gh|GitHub website|pr · W ready · w checks · m merge
 git|lg|lazygit|git CLI|lg
 git|delta|delta|git diff|git diff · git ds (side by side)
-git|dw|diffnav|git diff, live|dw · dw -t (new Rex tab)
+git|dw|hunk|git diff, live|dw (opens hunk) · dw -t (new Rex tab)
+git|hunk|hunk|git show / log|hunk show · hunk log · hunk status
 git|wt|wt|git worktree|wt list · wt remove <branch>
 ai agents|cc|claude|Claude, auto mode|cc · cc -c (last chat) · cc -r (pick)
 ai agents|ccx|claude|Claude, no checks|ccx (never asks, so take care)

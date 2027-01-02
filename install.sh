@@ -94,7 +94,7 @@ done
 # ── configs ─────────────────────────────────────────────────────────────────
 step "configs"
 link "$CFG/git" "$XDG/git"
-link "$CFG/diffnav/config.yml" "$XDG/diffnav/config.yml"
+link "$CFG/hunk/config.toml" "$XDG/hunk/config.toml"
 # The file, not the directory: ltui keeps its API key beside it.
 link "$CFG/ltui/config.json" "$XDG/ltui/config.json"
 link "$CFG/terraform/terraformrc" "$XDG/terraform/terraformrc"

@@ -237,44 +237,27 @@ _work_done() {
   [[ -z $session ]] || rex session kill "$session"
 }
 
-# Live diff of everything this branch changed (`git changes`), for a tab beside
-# the agents. Refreshes itself; q quits, F1 lists the keys.
-# Restart it after the Mac switches between light and dark.
+# Live diff of everything since this branch left the base: commits, staged,
+# unstaged and new files. q quits, ? lists the keys.
 #   dw [base]      here (base: the remote's default branch)
 #   dw -t [base]   in a new Rex tab
 dw() {
   emulate -L zsh
-  local tab; [[ $1 == -t ]] && { tab=1; shift; }
-  local base=${1:-}
+  local tab base; [[ $1 == -t ]] && { tab=1; shift; }
   git rev-parse --is-inside-work-tree &>/dev/null || { print -u2 "dw: not in a git repo"; return 1; }
-  if [[ -n $base ]] && ! git rev-parse -q --verify "$base^{commit}" >/dev/null; then
-    print -u2 "dw: no such branch or commit: $base"; return 1
+  if ! base=$(git merge-base "${1:-origin/HEAD}" HEAD 2>/dev/null); then
+    [[ -z $1 ]] || { print -u2 "dw: no common commit with $1"; return 1; }
+    base=HEAD
   fi
 
   if [[ -n $tab ]]; then
     local out block
     out=$(rex window new -c "$PWD" --json diff) || return 1
     block=$(jq -r '.block_ids[0]' <<<"$out")
-    rex send -b "$block" "dw${base:+ ${(q)base}}" && rex send-key -b "$block" enter
+    rex send -b "$block" "dw${1:+ ${(q)1}}" && rex send-key -b "$block" enter
     return
   fi
-
-  # diffnav has one theme for both appearances, so pick it at launch, like ghd.
-  local opt git_params=$GIT_CONFIG_PARAMETERS
-  local -x DIFFNAV_THEME=catppuccin_mocha DIFFNAV_USE_USER_DELTA_THEME=0
-  local -x GIT_CONFIG_PARAMETERS=$git_params
-  if [[ $OSTYPE == darwin* ]] && [[ $(defaults read -g AppleInterfaceStyle 2>/dev/null) != Dark ]]; then
-    # It darkens the diff colours of every theme, so in light mode delta's own
-    # config draws the diff instead, with GitHub's light colours on top.
-    DIFFNAV_THEME=catppuccin_latte DIFFNAV_USE_USER_DELTA_THEME=1
-    for opt in light=true syntax-theme=GitHub wrap-right-percent=1 hunk-header-style=omit \
-      'plus-style=syntax #e6ffec' 'plus-emph-style=syntax #abf2bc' \
-      'minus-style=syntax #ffebe9' 'minus-emph-style=syntax #ffc0bb'; do
-      GIT_CONFIG_PARAMETERS+="${GIT_CONFIG_PARAMETERS:+ }'delta.${opt%%=*}'='${opt#*=}'"
-    done
-  fi
-  local view=--side-by-side; (( COLUMNS < 140 )) && view=--unified # s switches
-  diffnav $view --watch-cmd "git changes${base:+ ${(q)base}}" --watch-interval 3s
+  hunk diff "$base" --watch
 }
 
 # hcloud with its token read from 1Password on each call, so none is kept on disk.

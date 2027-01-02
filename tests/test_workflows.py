@@ -214,28 +214,20 @@ class Workflows(unittest.TestCase):
         self.zsh('z() { builtin cd "$2"; }\neval \'cd query "$2"\' && [[ "$PWD" == "$2" ]]', target)
         self.zsh('eval cd && [[ "$PWD" == "$HOME" ]]')
 
-    def test_git_changes_covers_all_work_and_leaves_the_index_alone(self):
-        for tool in ("cp", "mktemp", "rm"):
-            (self.bin / tool).symlink_to(shutil.which(tool))
-        env = dict(self.env, GIT_CONFIG_GLOBAL=str(ROOT / "home/config/git/config"))
+    def test_dw_diffs_from_where_the_branch_left_the_base(self):
+        self.script("hunk", 'echo "hunk $*"\n')
         self.git(self.repo, "switch", "-q", "-c", "work")
+        left = self.git(self.repo, "rev-parse", "HEAD")
         self.write(self.repo, "committed.txt", "committed\n")
         self.commit(self.repo)
-        self.write(self.repo, "staged.txt", "staged\n")
-        self.git(self.repo, "add", "staged.txt")
-        self.write(self.repo, "config.txt", "edited\n")
-        self.write(self.repo, "sub/new file.txt", "untracked\n")
-        index = (self.repo / ".git/index").read_bytes()
-
-        result = self.run_command(["git", "changes"], cwd=self.repo / "sub", env=env)
-        for line in ("+committed", "+staged", "+edited", "+untracked"):
-            self.assertIn(line, result.stdout)
-        self.assertEqual(index, (self.repo / ".git/index").read_bytes())
-        self.assertEqual([], list(self.root.glob("tmp.*")))
-
-        result = self.run_command(["git", "changes", "HEAD"], cwd=self.repo, env=env)
-        self.assertNotIn("+committed", result.stdout)
-        self.run_command(["git", "changes", "missing"], cwd=self.repo, env=env, expected=1)
+        dw = lambda *args, **kwargs: self.run_command(
+            [self.bin / "zsh", "-fc", 'source "$1"; shift; dw "$@"', "zsh",
+             ROOT / "home/config/shell/functions.zsh", *args], **kwargs)
+        self.assertEqual(dw().stdout, "hunk diff " + left + " --watch\n")
+        self.assertEqual(dw("HEAD").stdout, "hunk diff " + self.git(self.repo, "rev-parse", "HEAD") + " --watch\n")
+        self.assertIn("no common commit with missing", dw("missing", expected=1).stderr)
+        self.git(self.repo, "remote", "remove", "origin")
+        self.assertEqual(dw().stdout, "hunk diff HEAD --watch\n")
 
 
 if __name__ == "__main__":
