@@ -87,8 +87,10 @@ lip() {
 #                   so `work abc-12` opens it again, with its last chats. New
 #                   chats get the ticket id, their role and how to reach each
 #                   other, then stand by
+#   work -d <name>  done: remove that worktree, its branch if merged, and its session
 work() {
   emulate -L zsh
+  local finish; [[ $1 == -d ]] && { finish=1; shift; }
   # Machine-specific WORK_SESSION and WORK_DIR live outside this repo.
   local WORK_SESSION=$WORK_SESSION WORK_DIR=$WORK_DIR
   local defaults=$HOME/Developer/devenv/work.zsh
@@ -96,6 +98,9 @@ work() {
   local name=${WORK_SESSION:-work}
   local dir=${1:-${WORK_DIR:-$PWD}}
   (( ${+commands[rex]} )) || { print -u2 "work: run this inside a Rex terminal"; return 1; }
+  if [[ -n $finish ]]; then
+    _work_done "$1" "${WORK_DIR:-$PWD}"; return
+  fi
   if [[ -n $1 && ! -d $1 && $1 != [/.]* ]]; then
     _work_tree "$1" "${WORK_DIR:-$PWD}" || return 1
     name=$reply[1] dir=$reply[2]
@@ -181,6 +186,21 @@ _work_tree() {
     fi
   fi
   reply=("$name" "$dir")
+}
+
+# `work -d NAME`. wt refuses when files are uncommitted and keeps an unmerged branch.
+_work_done() {
+  emulate -L zsh
+  local name=$1 repo=$2 root dir session
+  root=$(git -C "$repo" worktree list --porcelain 2>/dev/null) || { print -u2 "work: not a git repo: $repo"; return 1; }
+  root=${${root%%$'\n'*}#worktree }
+  dir=$HOME/Developer/worktrees/${root:t}/$name
+  [[ -n $name && $name != */* && -d $dir ]] || { print -u2 "work: no worktree called '$name' in ${dir:h}"; return 1; }
+  git -C "$root" fetch -q origin || return 1
+  wt -C "$root" remove --foreground "$dir" || return 1
+  session=$(rex session ls --json | jq -r --arg n "$name" 'first(.sessions[] | select(.label == $n) | .session_id) // empty')
+  # Last, as this may be running in that session.
+  [[ -z $session ]] || rex session kill "$session"
 }
 
 # Live diff of everything this branch changed (`git changes`), for a tab beside

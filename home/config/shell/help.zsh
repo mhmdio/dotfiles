@@ -36,7 +36,7 @@ help() {
     (( ++heights[block] ))
   done <<'DATA'
 workflow|tk|ltui|Linear website|tk · w opens the ticket
-workflow|wk|rex|git worktree|wk <branch> · wk abc-12 (again)
+workflow|wk|rex|git worktree|wk <branch> · wk -d abc-12 (done)
 git|lg|lazygit|git CLI|lg
 git|delta|delta|git diff|git diff · git ds (side by side)
 git|dw|diffnav|git diff, live|dw · dw -t (new Rex tab)
