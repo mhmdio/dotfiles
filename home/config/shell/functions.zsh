@@ -84,8 +84,9 @@ lip() {
 #   work <dir>      another folder
 #   work <branch>   its worktree, made from the remote's default branch if new, in
 #                   a session named after the ticket: you/abc-12-fix-it -> abc-12,
-#                   so `work abc-12` opens it again. Both agents get the ticket
-#                   id, their role and how to reach each other, then stand by
+#                   so `work abc-12` opens it again, with its last chats. New
+#                   chats get the ticket id, their role and how to reach each
+#                   other, then stand by
 work() {
   emulate -L zsh
   # Machine-specific WORK_SESSION and WORK_DIR live outside this repo.
@@ -114,8 +115,9 @@ work() {
     local worker=claude reviewer='codex --approve-for-me'
     if [[ $name =~ '^[A-Za-z]+-[0-9]+$' ]]; then
       local id=${(U)name}
-      worker+=" ${(qq)$(_work_prompt $id worker Codex reviewer 'You make the changes.')}"
-      reviewer+=" ${(qq)$(_work_prompt $id reviewer Claude worker 'You review and never edit files.')}"
+      # Reopen this folder's last chat; both CLIs fail when there is none.
+      worker="claude --continue || $worker ${(qq)$(_work_prompt $id worker Codex reviewer 'You make the changes.')}"
+      reviewer="codex resume --last --approve-for-me || $reviewer ${(qq)$(_work_prompt $id reviewer Claude worker 'You review and never edit files.')}"
     fi
 
     # --approve-for-me is Codex's auto mode; Claude's is the default in its settings.
