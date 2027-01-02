@@ -117,7 +117,7 @@ link "$CFG/agents/AGENTS.md" "$HOME/.claude/CLAUDE.md"
 link "$CFG/agents/AGENTS.md" "$HOME/.codex/AGENTS.md"
 link "$CFG/agents/AGENTS.md" "$HOME/.copilot/copilot-instructions.md"
 # One by one: other tools put their own skills in that folder.
-for skill in codex-review draft-pr; do
+for skill in codex-review draft-pr pr-comments; do
   link "$CFG/claude/skills/$skill" "$HOME/.claude/skills/$skill"
 done
 

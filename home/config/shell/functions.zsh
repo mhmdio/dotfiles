@@ -99,7 +99,7 @@ wk -d <ticket>     done: remove the worktree, its branch if merged, and the sess
 
 Repo:  WORK_DIR (now ${WORK_DIR:-set in ~/Developer/devenv/work.zsh, or this folder})
 Tabs:  code, git, worker (Claude), reviewer (Codex)
-Then, in worker:  /codex-review, /draft-pr"
+Then, in worker:  /codex-review, /draft-pr, /pr-comments"
     return
   fi
   [[ $1 != -* || $1 == -d ]] || { print -u2 "work: unknown option $1 (see work --help)"; return 1; }
