@@ -19,7 +19,7 @@ help() {
   # section | command (what you type) | binary to check | replaces | example
   local cur="" section name check replaces example block=0 rows=0
   local -A icon=(
-    workflow 🎫 git 🌿 'ai agents' 🤖 'files & nav' 📁 'search & text' 🔍 'system & monitor' 📊
+    'rex keys' 🦖 workflow 🎫 git 🌿 'ai agents' 🤖 'files & nav' 📁 'search & text' 🔍 'system & monitor' 📊
     network 🌐 'http & json' 📦 'shell & docs' 🐚 'tui apps' 💻 media 🎬
   )
   local -a cells plain heights # one entry per section; cells joined by newlines
@@ -28,16 +28,19 @@ help() {
     command -v "$check" &>/dev/null || continue # only list what's installed
     if [[ "$section" != "$cur" ]]; then
       cur="$section"; (( ++block ))
-      plain[block]="${icon[$section]:+$icon[$section] }$section"
-      cells[block]="$hdr$plain[block]$rst" heights[block]=2
+      # zsh counts newer emoji such as 🦖 as 0 wide, so measure two letters instead.
+      plain[block]="${icon[$section]:+xx }$section"
+      cells[block]="$hdr${icon[$section]:+$icon[$section] }$section$rst" heights[block]=2
     fi
     cells[block]+=$'\n'"$tool${(r:9:)name}$rst $arrow← ${(r:17:)replaces}${replaces:17}$rst $ex$example$rst"
     plain[block]+=$'\n'"${(r:9:)name} ← ${(r:17:)replaces}${replaces:17} $example"
     (( ++heights[block] ))
   done <<'DATA'
+rex keys|⌘J|ticket|typing each step|tickets and their next steps
+rex keys|⌃⌥↑ ⌃⌥↓|rex|clicking tabs|previous / next tab
+rex keys|⌘R|rex|dragging borders|arrows resize · = evens out
 workflow|tk|ltui|Linear website|tk · w opens the ticket
 workflow|wk|rex|git worktree|wk <branch> · wk -d abc-12 (done)
-workflow|⌘J|ticket|typing any of it|⌘J in Rex: tickets and next steps
 workflow|pr|gh|GitHub website|pr · W ready · w checks · m merge
 git|lg|lazygit|git CLI|lg
 git|delta|delta|git diff|git diff · git ds (side by side)
