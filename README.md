@@ -6,6 +6,8 @@ My Mac, from one command: Homebrew installs the apps and tools, symlinks put the
 curl -fsSL https://raw.githubusercontent.com/mhmdio/dotfiles/main/bootstrap.sh | bash
 ```
 
+![A tour of the terminal: the file tree, search, a live diff, lazygit and Neovim](.github/demo.gif)
+
 It needs macOS on Apple silicon. On a new Mac it first asks for the Xcode Command Line Tools: accept, then run it again. This is my own setup, with my name in it, so [fork it](#make-it-yours) before you use it.
 
 ## What's inside
