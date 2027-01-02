@@ -325,7 +325,8 @@ codex is a `Brewfile` cask; claude ships its own self-updating installer. `ai-up
 runs Claude Code normally, and `ccx` / `cx` run Claude Code / Codex with permissions
 bypassed (`home/config/shell/ai.zsh`). `cxr` has Codex review the current branch
 before a PR. `work <branch>` (`wk`) makes a git worktree and opens it in Rex with Claude
-and Codex side by side with the diff; `work -d <ticket>` removes it again. Claude, Codex
+and Codex side by side with the diff; `work -d <ticket>` removes it again. In Claude,
+`/codex-review` and `/draft-pr` take the branch from there. Claude, Codex
 and Copilot read the same instructions, `home/config/agents/AGENTS.md`.
 
 **fetch / pretty**

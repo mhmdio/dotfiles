@@ -116,6 +116,10 @@ link "$CFG/ardia/config.json" "$XDG/ardia/config.json"
 link "$CFG/agents/AGENTS.md" "$HOME/.claude/CLAUDE.md"
 link "$CFG/agents/AGENTS.md" "$HOME/.codex/AGENTS.md"
 link "$CFG/agents/AGENTS.md" "$HOME/.copilot/copilot-instructions.md"
+# One by one: other tools put their own skills in that folder.
+for skill in codex-review draft-pr; do
+  link "$CFG/claude/skills/$skill" "$HOME/.claude/skills/$skill"
+done
 
 # rex: only init.lua, so cloned plugins stay out of the repo.
 link "$CFG/rex/init.lua" "$XDG/rex/init.lua"
