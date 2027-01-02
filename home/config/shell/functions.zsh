@@ -99,7 +99,7 @@ wk -d <ticket>     done: remove the worktree, its branch if merged, its sandbox 
 
 Repo:  WORK_DIR (now ${WORK_DIR:-set in ~/Developer/devenv/work.zsh, or this folder})
 Tabs:  code, git, diff, worker (Claude), reviewer (Codex)
-Then, in worker:  /boat-test, /codex-review, /draft-pr, /pr-comments
+Then, in worker:  /boat-test, /codex-review, /pr-draft, /pr-comments
 Or ⌘J in Rex for a menu of all this"
     return
   fi

@@ -1,5 +1,5 @@
 ---
-name: draft-pr
+name: pr-draft
 description: Push the branch, open a draft PR by the repo's rules, wait for the checks and report them.
 argument-hint: "[anything the PR should say]"
 disable-model-invocation: true

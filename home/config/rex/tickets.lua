@@ -57,7 +57,7 @@ rex.action{
     if t.session ~= "" then
       steps[#steps + 1] = { id = "/boat-test", title = "Boat test", subtitle = "Test the changes in the ticket's sandbox", icon = "server" }
       steps[#steps + 1] = { id = "/codex-review", title = "Codex review", subtitle = "Commit, then review the branch", icon = "code" }
-      steps[#steps + 1] = { id = "/draft-pr", title = has_pr and "Push to the PR" or "Draft PR", subtitle = "Push, then report the checks", icon = "branch" }
+      steps[#steps + 1] = { id = "/pr-draft", title = has_pr and "Push to the PR" or "Draft PR", subtitle = "Push, then report the checks", icon = "branch" }
       if has_pr then
         steps[#steps + 1] = { id = "/pr-comments", title = "PR comments", subtitle = "Judge each one, change nothing", icon = "person" }
       end
