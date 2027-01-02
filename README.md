@@ -106,7 +106,7 @@ dotfiles/
 ├── .sops.yaml            # sops recipients
 └── home/
     ├── zsh/              # ~/.zshenv points ZDOTDIR at ~/.config/zsh
-    ├── bin/              # helpers — wallpaper-shuffle (the launchd agent's script), ticket
+    ├── bin/              # helpers — wallpaper-shuffle (the launchd agent's script), ticket (behind `⌘J`)
     └── config/           # the actual dotfiles (shell/ nvim/ zed/ rex/ …)
         └── shell/path.zsh  # PATH order: GNU gnubin > Homebrew > system
 ```
@@ -446,6 +446,7 @@ Config: `home/config/rex/init.lua` — check edits with `rex config check`, appl
 |---|---|
 | `Ctrl-h/j/k/l` | move across Neovim splits and Rex panes (`rex-navigator`; takes over `Ctrl-l` clear-screen in shells) |
 | `⌘U` | pick a URL from the pane (`rex-fzf-url`, cloned by hand into `~/.config/rex/plugins`) |
+| `⌘J` | tickets opened with `work`, their PR and agents, and each one's next step (`home/config/rex/tickets.lua`) |
 | `⌃⌥↑` / `⌃⌥↓` | previous / next Rex tab |
 | `⌘R` | resize mode: arrows resize the pane, `⇧` for bigger steps, `=` balances, `Enter` leaves (replaces Rex's default Refresh Sessions) |
 

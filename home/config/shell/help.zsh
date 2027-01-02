@@ -37,6 +37,7 @@ help() {
   done <<'DATA'
 workflow|tk|ltui|Linear website|tk · w opens the ticket
 workflow|wk|rex|git worktree|wk <branch> · wk -d abc-12 (done)
+workflow|⌘J|ticket|typing any of it|⌘J in Rex: tickets and next steps
 git|lg|lazygit|git CLI|lg
 git|delta|delta|git diff|git diff · git ds (side by side)
 git|dw|diffnav|git diff, live|dw · dw -t (new Rex tab)
