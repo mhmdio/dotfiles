@@ -153,6 +153,11 @@ Or ⌘J in Rex for a menu of all this"
     done
   fi
 
+  # While the quick terminal shows, the main window ignores the switch, so hide it.
+  local here=$(rex whoami --json 2>/dev/null | jq -r '.session_id // empty')
+  if [[ -n $here ]] && rex session ls --json | jq -e --arg s "$here" 'any(.sessions[]; .session_id == $s and .label == "quick-terminal")' >/dev/null; then
+    rex do client.quick_terminal.toggle >/dev/null && open -a Rex && sleep 0.3
+  fi
   rex do session.select session_id="$session" >/dev/null 2>&1 ||
     print "work: session '$name' is ready; switch to it in Rex"
 }
