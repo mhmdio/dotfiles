@@ -98,7 +98,7 @@ wk <folder>        open another folder
 wk -d <ticket>     done: remove the worktree, its branch if merged, its sandbox and session
 
 Repo:  WORK_DIR (now ${WORK_DIR:-set in ~/Developer/devenv/work.zsh, or this folder})
-Tabs:  code, git, worker (Claude), reviewer (Codex)
+Tabs:  code, git, diff, worker (Claude), reviewer (Codex)
 Then, in worker:  /boat-test, /codex-review, /draft-pr, /pr-comments
 Or ⌘J in Rex for a menu of all this"
     return
@@ -147,14 +147,9 @@ Or ⌘J in Rex for a menu of all this"
 
     # --approve-for-me is Codex's auto mode; Claude's is the default in its settings.
     # Commands are typed into a shell so direnv loads and quitting keeps the tab.
-    for tab cmd in git lazygit worker "$worker" reviewer "$reviewer"; do
+    for tab cmd in git lazygit diff dw worker "$worker" reviewer "$reviewer"; do
       out=$(rex window new -s "$session" -c "$dir" --focus=false --json "$tab") || return 1
       block=$(jq -r '.block_ids[0]' <<<"$out")
-      if [[ $tab == git ]]; then
-        out=$(rex split -s "$session" -b "$block" -c "$dir" --focus=false --json) || return 1
-        out=$(jq -r '.block_ids[0]' <<<"$out")
-        rex send -s "$session" -b "$out" dw && rex send-key -s "$session" -b "$out" enter
-      fi
       rex send -s "$session" -b "$block" "$cmd" && rex send-key -s "$session" -b "$block" enter
     done
   fi
