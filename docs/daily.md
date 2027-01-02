@@ -1,7 +1,7 @@
 # A day in the terminal
 
 One ticket, from Linear to merged, without leaving [Rex](https://www.superlogical.com/rex).
-Claude writes, Codex reviews, and I decide.
+Claude writes, Codex reviews, and I decide. What they run on is in [My AI setup](ai.md).
 
 ```mermaid
 flowchart LR
@@ -14,6 +14,15 @@ flowchart LR
 | `wk` | work on one |
 | `pr` | see my pull requests |
 | `help` | see everything else |
+
+And in Claude, one command per step:
+
+| Type | To |
+|---|---|
+| `/boat-test` | test in a cloud sandbox |
+| `/codex-review` | have Codex review the branch |
+| `/pr-draft` | push and open a draft PR |
+| `/pr-comments` | go through the review comments |
 
 ## 1. Pick a ticket
 
@@ -31,7 +40,7 @@ tk
 |---|---|---|
 | **code** | `nvim` | reading and small edits |
 | **git** | `lazygit` | committing and undoing |
-| **diff** | `dw` | the whole branch, live |
+| **diff** | `dw` ([hunk](https://github.com/modem-dev/hunk)) | the whole branch, live, with review notes |
 | **worker** | Claude | making the change |
 | **reviewer** | Codex | reviewing it |
 
@@ -52,7 +61,7 @@ In **worker**:
 go
 ```
 
-In **diff**, `dw` shows each change as Claude makes it. When I want a closer look:
+**diff** shows each change as Claude makes it, in one scroll. When I want a closer look:
 
 ```sh
 git ds            # side by side
@@ -84,7 +93,28 @@ In **worker**:
 /codex-review
 ```
 
-Claude commits and asks Codex in the next tab. Then it shows me each finding and waits.
+Claude commits and asks Codex in the next tab. Then it checks each finding, puts it beside the code in **diff**, and waits:
+
+```text
+  8 +      return items[len(items)]
+    ╭─ Codex · cart.py R8 ─────────────────────────────────────╮
+    │ last() always fails: items[len(items)] is one past the   │
+    │ end.                                                     │
+    │ Claude: agree. Use items[-1].                            │
+    ╰──────────────────────────────────────────────────────────╯
+```
+
+| Key in **diff** | Does |
+|---|---|
+| `{` `}` | previous or next finding |
+| `a` | hide or show them |
+| `c` | write my answer on a line, `Ctrl+S` saves it |
+
+Then, back in **worker**:
+
+```text
+read my notes and fix what I agreed to
+```
 
 > [!NOTE]
 > The agents talk through the terminal, so I can read all of it:
@@ -95,7 +125,7 @@ Claude commits and asks Codex in the next tab. Then it shows me each finding and
 In **worker**:
 
 ```text
-/draft-pr
+/pr-draft
 ```
 
 Then, in any shell:
@@ -111,7 +141,13 @@ pr
 | `W` | mark it ready for review |
 | `m` | merge |
 
-Review comments? `/pr-comments` has Claude judge each one before I answer.
+When teammates have commented, in **worker**:
+
+```text
+/pr-comments
+```
+
+Claude judges each comment and waits. It posts nothing until I say so.
 
 ## 7. Clean up
 
