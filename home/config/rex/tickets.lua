@@ -73,12 +73,17 @@ rex.action{
     elseif step == "web" then
       sh('open "$1"', t.pr.url)
     elseif step == "done" then
-      local merged = has_pr and t.pr.state == "MERGED"
+      local state = sh('ticket pr "$1"', name):gsub("%s", "")
+      local note = ({
+        MERGED = "The PR is merged",
+        OPEN = "The PR is still open, so its branch stays",
+        CLOSED = "The PR was closed without merging, so its branch stays",
+      })[state] or "There is no PR, so a branch with commits stays"
       local sure = rex.ui.pick{
         title = "Clean up " .. name:upper() .. "?",
         items = {
           { id = "yes", title = "Yes, clean up", icon = "star",
-            subtitle = "Closes the session; deletes the worktree and its Boat sandbox" .. (merged and "" or ". Not merged, so the branch stays") },
+            subtitle = note .. ". Closes the session, deletes the worktree and its Boat sandbox" },
           { id = "no", title = "No, keep it" },
         },
       }

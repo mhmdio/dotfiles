@@ -3,7 +3,8 @@
 # sandbox for each one.
 #   ticket list         one JSON line per ticket, for home/config/rex/tickets.lua
 #   ticket refresh      fetch my PRs for that list (slow, so the menu reads a cache)
-#   ticket send N TEXT  type TEXT in ticket N's worker tab, unless Claude is busy
+#   ticket send N TEXT  send TEXT to Claude in ticket N's worker tab, if it is free
+#   ticket pr N         its PR's state right now: OPEN, MERGED, CLOSED or NONE
 #   ticket box [CMD]    run CMD on this worktree's code in the ticket's sandbox
 #   ticket boxes N      ids of ticket N's sandboxes
 #   ticket unbox N      delete them
@@ -18,11 +19,12 @@ trees=$HOME/Developer/worktrees
 cache=${XDG_CACHE_HOME:-$HOME/.cache}/ticket
 
 # The state an agent reports to Rex: working, blocked, done, error or idle.
-agent_state() { # session tab
+agent_state() { # session tab app
   local block
   block=$(rex window ls -s "$1" --json 2>/dev/null | jq -r --arg t "$2" 'first(.windows[] | select(.label == $t) | .focused_block_id) // empty')
   [ -n "$block" ] || return 1
-  rex block call -s "$1" -b "$block" program_status '{}' | jq -r '.records[0].state // empty'
+  rex block call -s "$1" -b "$block" program_status '{}' |
+    jq -r --arg a "$3" 'first(.records[] | select(.app == $a) | .state) // empty'
 }
 
 box_state() { boat info "$1" --json | jq -r '.sandbox | .status // .state'; }
@@ -39,8 +41,8 @@ list() {
     dirty=$(git -C "$dir" status --porcelain | wc -l)
     session=$(jq -r --arg n "$name" 'first(.sessions[] | select(.label == $n) | .session_id) // empty' <<<"$sessions")
     if [ -n "$session" ]; then
-      worker=$(agent_state "$session" worker)
-      reviewer=$(agent_state "$session" reviewer)
+      worker=$(agent_state "$session" worker claude-code)
+      reviewer=$(agent_state "$session" reviewer codex)
     fi
     jq -cn --arg name "$name" --arg branch "$branch" --argjson dirty "$dirty" --arg session "$session" \
       --arg worker "$worker" --arg reviewer "$reviewer" --slurpfile prs "$prs" \
@@ -60,11 +62,27 @@ refresh() {
 
 send() {
   [ -n "$1" ] && [ -n "$2" ] || die "usage: ticket send NAME TEXT"
-  local state
-  state=$(agent_state "$1" worker) || die "$1 is not open"
-  case $state in working | blocked) die "Claude is $state in $1" ;; esac
+  local state box
+  state=$(agent_state "$1" worker claude-code) || die "$1 is not open"
+  case $state in
+  '') die "Claude is not running in $1's worker tab" ;;
+  working | blocked) die "Claude is $state in $1" ;;
+  esac
+  # Claude's input box is the last ❯ on screen; its own hint there is dim (ESC[2m).
+  box=$(rex capture -s "$1" -w worker --format=vt | grep '❯' | tail -1)
+  [ -n "$box" ] || die "could not find Claude's input box in $1"
+  box=$(sed -E $'s/\x1b\\[2m.*//; s/\x1b\\[[0-9;]*m//g; s/.*❯//; s/\xc2\xa0//g; s/[[:space:]]//g' <<<"$box")
+  [ -z "$box" ] || die "there is an unsent message in Claude's box in $1"
   # The sleep keeps the Enter from being taken as part of a paste.
   rex send -s "$1" -w worker "$2" && sleep 1 && rex send-key -s "$1" -w worker enter
+}
+
+pr() {
+  local branch out
+  branch=$(git -C "$trees/$main_repo/$1" branch --show-current) || exit 1
+  cd "$main" || exit 1
+  out=$(gh pr list --head "$branch" --state all --limit 1 --json state) || exit 1
+  jq -r '.[0].state // "NONE"' <<<"$out"
 }
 
 box() {
@@ -127,7 +145,7 @@ cmd=${1:-}
 [ $# -gt 0 ] && shift
 case $cmd in
 list | refresh) "$cmd" ;;
-send | box) "$cmd" "$@" ;;
+send | pr | box) "$cmd" "$@" ;;
 boxes) boat list --json --label ticket="$1" --label repo="$main_repo" | jq -r '.sandboxes[].id' ;;
 unbox)
   [ -n "${1:-}" ] || die "usage: ticket unbox NAME"
