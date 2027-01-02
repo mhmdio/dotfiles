@@ -18,13 +18,18 @@ help() {
 
   # section | command (what you type) | binary to check | replaces | example
   local cur="" section name check replaces example block=0 rows=0
+  local -A icon=(
+    workflow 🎫 git 🌿 'ai agents' 🤖 'files & nav' 📁 'search & text' 🔍 'system & monitor' 📊
+    network 🌐 'http & json' 📦 'shell & docs' 🐚 'tui apps' 💻 media 🎬
+  )
   local -a cells plain heights # one entry per section; cells joined by newlines
   while IFS='|' read -r section name check replaces example; do
     [[ -z "$section" || "$section" == \#* ]] && continue
     command -v "$check" &>/dev/null || continue # only list what's installed
     if [[ "$section" != "$cur" ]]; then
       cur="$section"; (( ++block ))
-      cells[block]="$hdr$section$rst" plain[block]="$section" heights[block]=2
+      plain[block]="${icon[$section]:+$icon[$section] }$section"
+      cells[block]="$hdr$plain[block]$rst" heights[block]=2
     fi
     cells[block]+=$'\n'"$tool${(r:9:)name}$rst $arrow← ${(r:17:)replaces}${replaces:17}$rst $ex$example$rst"
     plain[block]+=$'\n'"${(r:9:)name} ← ${(r:17:)replaces}${replaces:17} $example"
@@ -32,6 +37,15 @@ help() {
   done <<'DATA'
 workflow|tk|ltui|Linear website|tk · w opens the ticket
 workflow|wk|rex|git worktree|wk <branch> · wk abc-12 (again)
+git|lg|lazygit|git CLI|lg
+git|delta|delta|git diff|git diff · git ds (side by side)
+git|dw|diffnav|git diff, live|dw · dw -t (new Rex tab)
+git|wt|wt|git worktree|wt list · wt remove <branch>
+ai agents|cc|claude|Claude, auto mode|cc · cc -c (last chat) · cc -r (pick)
+ai agents|ccx|claude|Claude, no checks|ccx (never asks, so take care)
+ai agents|cx|codex|Codex, no checks|cx (never asks, so take care)
+ai agents|cxr|codex|Codex review|cxr (this branch, before a PR)
+ai agents|ai-update|claude|update both|ai-update
 files & nav|eza|eza|ls|eza -l --icons --git
 files & nav|bat|bat|cat / less|bat README.md
 files & nav|fd|fd|find|fd ".zsh$"
@@ -44,9 +58,6 @@ search & text|sd|sd|sed|sd foo bar file.txt
 search & text|choose|choose|cut / awk|echo a b c | choose 1
 search & text|fzf|fzf|fuzzy picker|nvim "$(fzf)"
 search & text|ast-grep|ast-grep|grep for code|ast-grep -p 'console.log($A)'
-git|lg|lazygit|git CLI|lg
-git|delta|delta|git diff|git diff · git ds (side by side)
-git|dw|diffnav|git diff, live|dw · dw -t (new Rex tab)
 system & monitor|btop|btop|top / htop|btop
 system & monitor|viddy|viddy|watch|viddy -n2 date
 system & monitor|lzd|lazydocker|docker ps/logs|lzd
@@ -71,31 +82,24 @@ shell & docs|glow|glow|less for .md|glow README.md
 shell & docs|pandoc|pandoc|doc converter|pandoc in.md -o out.pdf
 shell & docs|gum|gum|shell-script UI|gum choose a b c
 shell & docs|pwgen|pwgen|password gen|pwgen -s 20 1
-shell & docs|cc|claude|AI pair CLI|cc
-shell & docs|ccx|claude|AI pair CLI, no permission checks|ccx
-shell & docs|cx|codex|AI pair CLI|cx
-shell & docs|cxr|codex|review this branch before a PR|cxr
 tui apps|bagels|bagels|expense tracker|bagels
 tui apps|harlequin|harlequin|psql / DB GUI|harlequin file.db
 media|yt-dlp|yt-dlp|youtube-dl|yt-dlp -f mp4 <url>
 DATA
 
-  # As many columns as fit, filled top to bottom with whole sections.
-  local width=70 cols total=0 n
-  for n in $heights; do (( total += n )); done
+  # As many columns as fit; each section goes in the shortest, so they read across.
+  local width=70 cols col row line n b c
   (( cols = COLUMNS / width, cols = cols < 1 ? 1 : cols > 3 ? 3 : cols ))
-  local col=1 used=0 row line b
+  local -a used=(0 0 0)
   local -A grid gap
   for (( b = 1; b <= block; b++ )); do
-    if (( col < cols && used && used + heights[b] / 2 > total / cols )); then
-      (( col++ )); used=0
-    fi
+    for (( col = 1, c = 2; c <= cols; c++ )); do (( used[c] < used[col] )) && col=$c; done
     local -a lines=("${(@f)cells[b]}") bare=("${(@f)plain[b]}")
     for (( n = 1; n <= $#lines; n++ )); do
-      (( row = used + n ))
+      (( row = used[col] + n ))
       grid[$row,$col]=$lines[n] gap[$row,$col]=${(m)#bare[n]}
     done
-    (( used += heights[b], rows = used > rows ? used : rows ))
+    (( used[col] += heights[b], rows = used[col] > rows ? used[col] : rows ))
   done
   for (( row = 1; row < rows; row++ )); do
     line="  "
