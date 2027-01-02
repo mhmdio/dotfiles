@@ -34,6 +34,7 @@ alias d='docker'
 alias lg='lazygit'
 alias tk='ltui' # tickets
 alias wk='work' # functions.zsh
+alias pr='ghd' # hides the old `pr` print formatter
 # GitHub PR/issue dashboard TUI (gh extension, from install.sh). Not an alias
 # because gh-dash can't switch flavour by itself: a configured colour is one
 # value for BOTH appearances, so the flavour is chosen here, per launch. Why it
