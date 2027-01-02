@@ -6,7 +6,7 @@
 help() {
   emulate -L zsh
   local tool=$'\e[1;38;5;212m' arrow=$'\e[38;5;245m' ex=$'\e[38;5;117m'
-  local hdr=$'\e[1;38;5;223m' dim=$'\e[38;5;245m' rst=$'\e[0m'
+  local hdr=$'\e[1;38;5;223m' subhdr=$'\e[3;38;5;223m' dim=$'\e[38;5;245m' rst=$'\e[0m'
 
   if command -v gum &>/dev/null; then
     gum style --border rounded --border-foreground 212 --foreground 212 --bold \
@@ -17,7 +17,8 @@ help() {
   print -r -- "  ${dim}what each replaces · a one-liner to try · 'tldr <tool>' for more${rst}"
 
   # section | command (what you type) | binary to check | replaces | example
-  local cur="" section name check replaces example block=0 rows=0
+  # section || subsection: a smaller heading for the rows below it
+  local cur="" sub="" section name check replaces example block=0 rows=0
   local -A icon=(
     'rex keys' 🦖 workflow 🎫 git 🌿 'ai agents' 🤖 'files & nav' 📁 'search & text' 🔍 'system & monitor' 📊
     network 🌐 'http & json' 📦 'shell & docs' 🐚 'tui apps' 💻 media 🎬
@@ -25,12 +26,17 @@ help() {
   local -a cells plain heights # one entry per section; cells joined by newlines
   while IFS='|' read -r section name check replaces example; do
     [[ -z "$section" || "$section" == \#* ]] && continue
+    [[ -z "$name" ]] && { sub="$section|$check"; continue; }
     command -v "$check" &>/dev/null || continue # only list what's installed
     if [[ "$section" != "$cur" ]]; then
       cur="$section"; (( ++block ))
       # zsh counts newer emoji such as 🦖 as 0 wide, so measure two letters instead.
       plain[block]="${icon[$section]:+xx }$section"
       cells[block]="$hdr${icon[$section]:+$icon[$section] }$section$rst" heights[block]=2
+    fi
+    if [[ "${sub%%|*}" == "$section" ]]; then
+      cells[block]+=$'\n'"$subhdr▸ ${sub#*|}$rst" plain[block]+=$'\n'"▸ ${sub#*|}" sub=""
+      (( ++heights[block] ))
     fi
     cells[block]+=$'\n'"$tool${(r:9:)name}$rst $arrow← ${(r:17:)replaces}${replaces:17}$rst $ex$example$rst"
     plain[block]+=$'\n'"${(r:9:)name} ← ${(r:17:)replaces}${replaces:17} $example"
@@ -42,10 +48,13 @@ rex keys|⌘R|rex|dragging borders|arrows resize · = evens out
 workflow|tk|ltui|Linear website|tk · w opens the ticket
 workflow|wk|rex|git worktree|wk <branch> · wk -d abc-12 (done)
 workflow|pr|gh|GitHub website|pr · W ready · w checks · m merge
-git|lg|lazygit|git CLI|lg
-git|delta|delta|git diff|git diff · git ds (side by side)
+git||review
 git|dw|hunk|git diff, live|dw (opens hunk) · dw -t (new Rex tab)
 git|hunk|hunk|git show / log|hunk show · hunk log · hunk status
+git|delta|delta|git diff|git diff · git ds (side by side)
+git||commit
+git|lg|lazygit|git add / commit|lg (stage, commit, undo, rebase)
+git||worktrees
 git|wt|wt|git worktree|wt list · wt remove <branch>
 ai agents|cc|claude|Claude, auto mode|cc · cc -c (last chat) · cc -r (pick)
 ai agents|ccx|claude|Claude, no checks|ccx (never asks, so take care)
