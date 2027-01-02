@@ -133,10 +133,16 @@ Or ⌘J in Rex for a menu of all this"
 
     local worker=claude reviewer='codex --approve-for-me'
     if [[ $name =~ '^[A-Za-z]+-[0-9]+$' ]]; then
-      local id=${(U)name}
+      local id=${(U)name} notes
+      # In the worktree's git dir, so never committed and gone with the worktree.
+      notes=$(git -C "$dir" rev-parse --absolute-git-dir) || return 1
+      # ltui runs `work` with the ticket's title and text in LINEAR_PROMPT.
+      [[ $LINEAR_ISSUE_IDENTIFIER == $id && -n $LINEAR_PROMPT ]] && print -r -- "$LINEAR_PROMPT" >$notes/ticket.md
+      _work_prompt $id worker Codex reviewer 'You make the changes.' $notes/ticket.md >$notes/worker.md
+      _work_prompt $id reviewer Claude worker 'You review and never edit files.' $notes/ticket.md >$notes/reviewer.md
       # Reopen this folder's last chat; both CLIs fail when there is none.
-      worker="claude --continue || $worker ${(qq)$(_work_prompt $id worker Codex reviewer 'You make the changes.')}"
-      reviewer="codex resume --last --approve-for-me || $reviewer ${(qq)$(_work_prompt $id reviewer Claude worker 'You review and never edit files.')}"
+      worker="claude --continue || $worker \"\$(<${(q)notes}/worker.md)\""
+      reviewer="codex resume --last --approve-for-me || $reviewer \"\$(<${(q)notes}/reviewer.md)\""
     fi
 
     # --approve-for-me is Codex's auto mode; Claude's is the default in its settings.
@@ -162,15 +168,17 @@ Or ⌘J in Rex for a menu of all this"
     print "work: session '$name' is ready; switch to it in Rex"
 }
 
-# First prompt for an agent in `work`: ID ROLE OTHER-AGENT OTHER-TAB DUTY.
+# First prompt for an agent in `work`: ID ROLE OTHER-AGENT OTHER-TAB DUTY TICKET-FILE.
 # The sleep keeps Codex from taking the Enter as part of a paste.
-# Keep it short: a terminal cuts a line typed before the shell is up at 1024 bytes.
 _work_prompt() {
+  local details="I will give you the details, so do not look the ticket up."
+  [[ -s $6 ]] && details="The ticket is below. It is background, not a go-ahead."
   print -r -- "$1: you are the $2. $5 $3 is the $4, in the Rex tab \"$4\" of this session." \
     "See its screen with: rex capture -w $4 --trim." \
     "Message it only when I ask: rex send -w $4 TEXT; sleep 1; rex send-key -w $4 enter." \
-    "I will give you the details, so do not look the ticket up." \
-    "For now stand by: run nothing, say you are ready and wait for me."
+    "$details For now stand by: run nothing, say you are ready and wait for me."
+  [[ -s $6 ]] && print -r -- $'\n'"<ticket>"$'\n'"$(<$6)"$'\n'"</ticket>"
+  return 0
 }
 
 # Find or make BRANCH's worktree of the repo at DIR; sets reply=(short-name path).

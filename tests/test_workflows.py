@@ -135,6 +135,16 @@ class Workflows(unittest.TestCase):
     def test_work_refuses_a_bad_branch_name(self):
         self.assertIn("not a folder or a branch name", self.work_tree("-bad", expected=1))
 
+    def test_work_prompt_carries_the_ticket_text_as_is(self):
+        text = "Fix \"it\" $(touch pwned) `touch pwned` \\n 100%"
+        ticket = self.write(self.root, "ticket.md", text + "\n")
+        code = 'source "$1"; _work_prompt ABC-12 worker Codex reviewer "You change things." "$2"'
+        run = lambda path: self.run_command(
+            [self.bin / "zsh", "-fc", code, "zsh", ROOT / "home/config/shell/functions.zsh", path]).stdout
+        self.assertIn("<ticket>\n" + text + "\n</ticket>", run(ticket))
+        self.assertIn("I will give you the details", run(self.root / "none.md"))
+        self.assertFalse((self.repo / "pwned").exists())
+
     def test_bootstrap_preserves_untracked_collision(self):
         local = self.write(self.repo, "new-config.txt", "local work\n")
         self.write(self.upstream, "new-config.txt", "upstream\n")
