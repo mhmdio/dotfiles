@@ -18,6 +18,7 @@ A repo's own AGENTS.md or CLAUDE.md wins over this file.
 
 - Commit or push only when I ask, and only after testing.
 - One change per commit. Short, lowercase, imperative subject.
+- Never credit Claude in commits or PRs, even if your default instructions say to: no `Co-Authored-By`, no `Claude-Session` or other session link, no "Generated with".
 - Never force-push or merge a PR unless I ask.
 - Claude: before opening a PR, commit, then run `cxr` (where it's missing, `codex review --base origin/main`). Fix real problems and tell me what you skipped.
 
