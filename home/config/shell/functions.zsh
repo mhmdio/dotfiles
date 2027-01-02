@@ -175,6 +175,10 @@ _work_tree() {
       base=$(git -C "$root" symbolic-ref --short refs/remotes/origin/HEAD) || return 1
       git -C "$root" worktree add --no-track -b "$branch" "$dir" "$base" || return 1
     fi
+    # The ignored files the repo lists for new worktrees, such as .env.
+    if [[ -f $dir/.worktreeinclude ]] && (( ${+commands[wt]} )); then
+      wt -C "$dir" step copy-ignored --require-include || print -u2 "work: could not copy the .worktreeinclude files"
+    fi
   fi
   reply=("$name" "$dir")
 }
