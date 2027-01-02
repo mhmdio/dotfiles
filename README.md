@@ -335,6 +335,7 @@ and Copilot read the same instructions, `home/config/agents/AGENTS.md`.
 |---|---|
 | [fastfetch](https://github.com/fastfetch-cli/fastfetch) | system info (neofetch-like) |
 | [glow](https://github.com/charmbracelet/glow) | render markdown in the terminal |
+| [mddog](https://github.com/qu8n/mddog) | markdown with real headings, diagrams and images (`mdd`) |
 | [gum](https://github.com/charmbracelet/gum) | shell-script UI toolkit |
 | [bagels](https://github.com/EnhancedJax/Bagels) | expense tracker TUI (`bagels`) |
 | [harlequin](https://harlequin.sh/) | SQL IDE for the terminal (`harlequin`) |

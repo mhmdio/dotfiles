@@ -94,6 +94,7 @@ shell & docs|starship|starship|PS1 prompt|(already your prompt)
 shell & docs|atuin|atuin|Ctrl+R history|press Ctrl-R · atuin stats
 shell & docs|tldr|tldr|man|tldr tar
 shell & docs|glow|glow|less for .md|glow README.md
+shell & docs|mdd|mdd|Markdown preview|mdd README.md · mdd (pick a file)
 shell & docs|pandoc|pandoc|doc converter|pandoc in.md -o out.pdf
 shell & docs|gum|gum|shell-script UI|gum choose a b c
 shell & docs|pwgen|pwgen|password gen|pwgen -s 20 1

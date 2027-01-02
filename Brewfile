@@ -84,6 +84,7 @@ brew "viddy"
 brew "hyperfine"
 brew "tealdeer" # `tldr`
 brew "glow"
+brew "mddog" # Markdown with real headings and diagrams (`mdd`)
 brew "gum"
 brew "asciinema"
 brew "tuios"
