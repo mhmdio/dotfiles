@@ -90,6 +90,19 @@ lip() {
 #   work -d <name>  done: remove that worktree, its branch if merged, and its session
 work() {
   emulate -L zsh
+  if [[ $1 == (-h|--help) ]]; then
+    print -r -- "wk                 open the main checkout
+wk <branch>        make the branch's worktree, or open it if it exists
+wk <ticket>        open a ticket again, with its last chats
+wk <folder>        open another folder
+wk -d <ticket>     done: remove the worktree, its branch if merged, and the session
+
+Repo:  WORK_DIR (now ${WORK_DIR:-set in ~/Developer/devenv/work.zsh, or this folder})
+Tabs:  code, git, worker (Claude), reviewer (Codex)
+Then, in worker:  /codex-review, /draft-pr"
+    return
+  fi
+  [[ $1 != -* || $1 == -d ]] || { print -u2 "work: unknown option $1 (see work --help)"; return 1; }
   local finish; [[ $1 == -d ]] && { finish=1; shift; }
   # Machine-specific WORK_SESSION and WORK_DIR live outside this repo.
   local WORK_SESSION=$WORK_SESSION WORK_DIR=$WORK_DIR
