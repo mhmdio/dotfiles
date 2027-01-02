@@ -23,6 +23,7 @@ help() {
     'rex keys' 🦖 workflow 🎫 git 🌿 'ai agents' 🤖 'files & nav' 📁 'search & text' 🔍 'system & monitor' 📊
     network 🌐 'http & json' 📦 'shell & docs' 🐚 'tui apps' 💻 media 🎬
   )
+  local -i w
   local -a cells plain heights # one entry per section; cells joined by newlines
   while IFS='|' read -r section name check replaces example; do
     [[ -z "$section" || "$section" == \#* ]] && continue
@@ -38,8 +39,10 @@ help() {
       cells[block]+=$'\n'"$subhdr▸ ${sub#*|}$rst" plain[block]+=$'\n'"▸ ${sub#*|}" sub=""
       (( ++heights[block] ))
     fi
-    cells[block]+=$'\n'"$tool${(r:9:)name}$rst $arrow← ${(r:17:)replaces}${replaces:17}$rst $ex$example$rst"
-    plain[block]+=$'\n'"${(r:9:)name} ← ${(r:17:)replaces}${replaces:17} $example"
+    # Slash commands are longer, so they take room from the next column.
+    w=9; [[ $name == /* ]] && w=13
+    cells[block]+=$'\n'"$tool${(r:w:)name}$rst $arrow← ${(r:26-w:)replaces}${replaces:26-w}$rst $ex$example$rst"
+    plain[block]+=$'\n'"${(r:w:)name} ← ${(r:26-w:)replaces}${replaces:26-w} $example"
     (( ++heights[block] ))
   done <<'DATA'
 rex keys|⌘J|ticket|typing each step|tickets and their next steps
@@ -56,11 +59,17 @@ git||commit
 git|lg|lazygit|git add / commit|lg (stage, commit, undo, rebase)
 git||worktrees
 git|wt|wt|git worktree|wt list · wt remove <branch>
+ai agents||terminal
 ai agents|cc|claude|Claude, auto mode|cc · cc -c (last chat) · cc -r (pick)
 ai agents|ccx|claude|Claude, no checks|ccx (never asks, so take care)
 ai agents|cx|codex|Codex, no checks|cx (never asks, so take care)
 ai agents|cxr|codex|Codex review|cxr (this branch, before a PR)
 ai agents|ai-update|claude|update both|ai-update
+ai agents||inside claude
+ai agents|/boat-test|claude|local tests|test in the ticket's sandbox
+ai agents|/codex-review|claude|cxr|findings in the chat and in diff
+ai agents|/pr-draft|claude|gh pr create|push, draft PR, report checks
+ai agents|/pr-comments|claude|GitHub page|judge each comment, then wait
 files & nav|eza|eza|ls|eza -l --icons --git
 files & nav|bat|bat|cat / less|bat README.md
 files & nav|fd|fd|find|fd ".zsh$"
