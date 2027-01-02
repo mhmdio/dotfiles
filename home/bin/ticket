@@ -1,0 +1,140 @@
+#!/usr/bin/env bash
+# Tickets opened with `work` (functions.zsh): what the Rex menu shows, and a Boat
+# sandbox for each one.
+#   ticket list         one JSON line per ticket, for home/config/rex/tickets.lua
+#   ticket refresh      fetch my PRs for that list (slow, so the menu reads a cache)
+#   ticket send N TEXT  type TEXT in ticket N's worker tab, unless Claude is busy
+#   ticket box [CMD]    run CMD on this worktree's code in the ticket's sandbox
+#   ticket boxes N      ids of ticket N's sandboxes
+#   ticket unbox N      delete them
+set -o pipefail
+die() { echo "ticket: $*" >&2; exit 1; }
+
+# shellcheck source=/dev/null
+[ -r ~/Developer/devenv/work.zsh ] && . ~/Developer/devenv/work.zsh
+main=${WORK_DIR:-$PWD}
+main_repo=$(basename "$main")
+trees=$HOME/Developer/worktrees
+cache=${XDG_CACHE_HOME:-$HOME/.cache}/ticket
+
+# The state an agent reports to Rex: working, blocked, done, error or idle.
+agent_state() { # session tab
+  local block
+  block=$(rex window ls -s "$1" --json 2>/dev/null | jq -r --arg t "$2" 'first(.windows[] | select(.label == $t) | .focused_block_id) // empty')
+  [ -n "$block" ] || return 1
+  rex block call -s "$1" -b "$block" program_status '{}' | jq -r '.records[0].state // empty'
+}
+
+box_state() { boat info "$1" --json | jq -r '.sandbox | .status // .state'; }
+
+list() {
+  local sessions prs dir name branch dirty session worker reviewer
+  sessions=$(rex session ls --json) || exit 1
+  prs=$cache/$main_repo.json
+  [ -s "$prs" ] || prs=/dev/null
+  # shellcheck disable=SC2012 # newest first; the names are branch names
+  ls -td "$trees/$main_repo"/*/ 2>/dev/null | while read -r dir; do
+    name=$(basename "$dir") worker='' reviewer=''
+    branch=$(git -C "$dir" branch --show-current) || continue
+    dirty=$(git -C "$dir" status --porcelain | wc -l)
+    session=$(jq -r --arg n "$name" 'first(.sessions[] | select(.label == $n) | .session_id) // empty' <<<"$sessions")
+    if [ -n "$session" ]; then
+      worker=$(agent_state "$session" worker)
+      reviewer=$(agent_state "$session" reviewer)
+    fi
+    jq -cn --arg name "$name" --arg branch "$branch" --argjson dirty "$dirty" --arg session "$session" \
+      --arg worker "$worker" --arg reviewer "$reviewer" --slurpfile prs "$prs" \
+      '$ARGS.named | del(.prs) + {pr: ([$prs[0][]? | select(.headRefName == $branch)] | first)}'
+  done
+}
+
+refresh() {
+  mkdir -p "$cache" && cd "$main" || exit 1
+  if gh pr list --author @me --state all --limit 50 --json number,headRefName,state,isDraft,reviewDecision,url >"$cache/.$$"; then
+    mv "$cache/.$$" "$cache/$main_repo.json"
+  else
+    rm -f "$cache/.$$"
+    exit 1
+  fi
+}
+
+send() {
+  [ -n "$1" ] && [ -n "$2" ] || die "usage: ticket send NAME TEXT"
+  local state
+  state=$(agent_state "$1" worker) || die "$1 is not open"
+  case $state in working | blocked) die "Claude is $state in $1" ;; esac
+  # The sleep keeps the Enter from being taken as part of a paste.
+  rex send -s "$1" -w worker "$2" && sleep 1 && rex send-key -s "$1" -w worker enter
+}
+
+box() {
+  local top name repo slug base id state tree commit
+  top=$(git rev-parse --show-toplevel) || exit 1
+  case $top in "$trees"/*/*) ;; *) die "run this in a ticket's worktree" ;; esac
+  name=$(basename "$top") repo=$(basename "$(dirname "$top")")
+  slug=$(git remote get-url origin) slug=${slug%.git} slug=${slug##*github.com[:/]}
+  base=$(jq -r --arg s "$slug" '.repos[$s].forkFrom // .owners[$s | split("/")[0]].forkFrom // empty' ~/.config/orca-boat/config.json)
+  [ -n "$base" ] || die "no sandbox to copy for $slug in ~/.config/orca-boat/config.json"
+
+  id=$(boat list --json --label ticket="$name" --label repo="$repo" | jq -r '.sandboxes[0].id // empty') || exit 1
+  if [ -z "$id" ]; then
+    echo "⛵ Making a sandbox for $name" >&2
+    id=$(boat fork "$base" --ttl 3600 --label ticket="$name" --label repo="$repo" --wait --json |
+      jq -r 'select(.event == "ready") | .id')
+    [ -n "$id" ] || die "could not make a sandbox"
+    boat rename "$id" "$repo $name" >/dev/null
+  else
+    echo "⛵ Using $name's sandbox, $id" >&2
+    state=$(box_state "$id")
+    # A stop takes a while to finish, and only a stopped sandbox can be resumed.
+    for _ in $(seq 30); do
+      [ "$state" = stopping ] || break
+      sleep 2
+      state=$(box_state "$id")
+    done
+    if [ "$state" = stopped ]; then
+      boat resume "$id" --ttl 3600 --json >/dev/null || exit 1
+    else
+      boat extend "$id" --ttl 3600 --json >/dev/null
+    fi
+  fi
+
+  # Everything git would commit, as a commit of its own: no branch, index or stash moves.
+  tmp=$(mktemp -d) || exit 1
+  trap 'rm -rf -- "$tmp"' EXIT
+  tree=$(
+    export GIT_INDEX_FILE=$tmp/index
+    git read-tree HEAD && git add -A "$top" && git write-tree
+  ) || exit 1
+  commit=$(git commit-tree "$tree" -p HEAD -m "ticket box") || exit 1
+  git update-ref refs/worktree/box "$commit" || exit 1
+  git bundle create -q "$tmp/code" refs/worktree/box --not refs/remotes/origin/HEAD || exit 1
+  boat scp "$tmp/code" "$id:/tmp/code.bundle" >/dev/null || exit 1
+  boat exec "$id" --timeout 300 "set -e
+    [ -d ~/$repo ] || gh repo clone $slug ~/$repo -- -q
+    cd ~/$repo && git fetch -q origin && git fetch -q /tmp/code.bundle refs/worktree/box && git checkout -qf --detach $commit" >/dev/null ||
+    die "could not copy the code to $id"
+  if [ $# -eq 0 ]; then
+    echo "$id"
+    return
+  fi
+  # Away from a terminal boat prints JSON, so always take that and unwrap it.
+  boat exec "$id" --cwd "$repo" --timeout 0 --json "$*" |
+    jq --unbuffered -rj 'select(.type == "stdout" or .type == "stderr") | .data'
+}
+
+cmd=${1:-}
+[ $# -gt 0 ] && shift
+case $cmd in
+list | refresh) "$cmd" ;;
+send | box) "$cmd" "$@" ;;
+boxes) boat list --json --label ticket="$1" --label repo="$main_repo" | jq -r '.sandboxes[].id' ;;
+unbox)
+  [ -n "${1:-}" ] || die "usage: ticket unbox NAME"
+  boat delete --yes --label ticket="$1" --label repo="$main_repo"
+  ;;
+*)
+  sed -n '2,/^set /{/^#/s/^# \{0,1\}//p;}' "$0"
+  [ -z "$cmd" ] || exit 1
+  ;;
+esac

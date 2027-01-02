@@ -117,12 +117,13 @@ link "$CFG/agents/AGENTS.md" "$HOME/.claude/CLAUDE.md"
 link "$CFG/agents/AGENTS.md" "$HOME/.codex/AGENTS.md"
 link "$CFG/agents/AGENTS.md" "$HOME/.copilot/copilot-instructions.md"
 # One by one: other tools put their own skills in that folder.
-for skill in codex-review draft-pr pr-comments; do
+for skill in boat-test codex-review draft-pr pr-comments; do
   link "$CFG/claude/skills/$skill" "$HOME/.claude/skills/$skill"
 done
 
 # rex: only init.lua, so cloned plugins stay out of the repo.
 link "$CFG/rex/init.lua" "$XDG/rex/init.lua"
+link "$REPO/home/bin/ticket" "$HOME/.local/bin/ticket"
 
 # nvim: file by file so ~/.config/nvim stays a real, writable directory.
 # lazy-lock.json links into the repo, so `:Lazy update` lands in git.

@@ -95,11 +95,11 @@ work() {
 wk <branch>        make the branch's worktree, or open it if it exists
 wk <ticket>        open a ticket again, with its last chats
 wk <folder>        open another folder
-wk -d <ticket>     done: remove the worktree, its branch if merged, and the session
+wk -d <ticket>     done: remove the worktree, its branch if merged, its sandbox and session
 
 Repo:  WORK_DIR (now ${WORK_DIR:-set in ~/Developer/devenv/work.zsh, or this folder})
 Tabs:  code, git, worker (Claude), reviewer (Codex)
-Then, in worker:  /codex-review, /draft-pr, /pr-comments"
+Then, in worker:  /boat-test, /codex-review, /draft-pr, /pr-comments"
     return
   fi
   [[ $1 != -* || $1 == -d ]] || { print -u2 "work: unknown option $1 (see work --help)"; return 1; }
@@ -112,7 +112,7 @@ Then, in worker:  /codex-review, /draft-pr, /pr-comments"
   local dir=${1:-${WORK_DIR:-$PWD}}
   (( ${+commands[rex]} )) || { print -u2 "work: run this inside a Rex terminal"; return 1; }
   if [[ -n $finish ]]; then
-    _work_done "$1" "${WORK_DIR:-$PWD}"; return
+    _work_done "$1" "${WORK_DIR:-$PWD}" "$2"; return
   fi
   if [[ -n $1 && ! -d $1 && $1 != [/.]* ]]; then
     _work_tree "$1" "${WORK_DIR:-$PWD}" || return 1
@@ -201,16 +201,28 @@ _work_tree() {
   reply=("$name" "$dir")
 }
 
-# `work -d NAME`. wt refuses when files are uncommitted and keeps an unmerged branch.
+# `work -d NAME [-y]`. wt refuses when files are uncommitted and keeps an unmerged
+# branch. -y deletes the ticket's Boat sandbox without asking.
 _work_done() {
   emulate -L zsh
-  local name=$1 repo=$2 root dir session
+  local name=$1 repo=$2 yes=$3 root dir session boxes
   root=$(git -C "$repo" worktree list --porcelain 2>/dev/null) || { print -u2 "work: not a git repo: $repo"; return 1; }
   root=${${root%%$'\n'*}#worktree }
   dir=$HOME/Developer/worktrees/${root:t}/$name
   [[ -n $name && $name != */* && -d $dir ]] || { print -u2 "work: no worktree called '$name' in ${dir:h}"; return 1; }
   git -C "$root" fetch -q origin || return 1
   wt -C "$root" remove --foreground "$dir" || return 1
+  if (( ${+commands[boat]} && ${+commands[ticket]} )); then
+    boxes=$(WORK_DIR=$root ticket boxes "$name") || print -u2 "work: could not check for a Boat sandbox"
+  fi
+  if [[ -n $boxes ]]; then
+    if [[ $yes == -y ]] || { [[ -t 0 ]] && read -q "?Delete its Boat sandbox ${boxes//$'\n'/, } and everything in it? [y/N] "; }; then
+      print "\nDeleting its Boat sandbox"
+      WORK_DIR=$root ticket unbox "$name" >/dev/null || print -u2 "work: could not delete $boxes"
+    else
+      print "work: kept the Boat sandbox ${boxes//$'\n'/, }"
+    fi
+  fi
   session=$(rex session ls --json | jq -r --arg n "$name" 'first(.sessions[] | select(.label == $n) | .session_id) // empty')
   # Last, as this may be running in that session.
   [[ -z $session ]] || rex session kill "$session"

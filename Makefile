@@ -36,7 +36,7 @@ outdated: ## What Homebrew would upgrade, and what's installed but not in the Br
 check: lint test ## Everything CI runs — lint + tests
 
 lint: ## shellcheck the scripts
-	shellcheck bootstrap.sh install.sh macos.sh home/bin/wallpaper-shuffle
+	shellcheck bootstrap.sh install.sh macos.sh home/bin/wallpaper-shuffle home/bin/ticket
 
 test: ## Isolated bootstrap/shell regressions — nothing is installed
 	python3 tests/test_workflows.py
